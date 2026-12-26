@@ -9,6 +9,7 @@ import * as LIFE from './life.js';
 import * as FOOT from './foot.js';
 import { CITIES } from './pray.js';
 import * as MEM from './mem.js';
+import * as WORK from './work.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -42,6 +43,9 @@ function render() {
   else if (state.tab === 'archive') html = V.viewArchive(state);
   else if (state.tab === 'football') html = V.viewFootball(state);
   else if (state.tab === 'memories') html = V.viewMemories(state);
+  else if (state.tab === 'money') html = V.viewMoney(state);
+  else if (state.tab === 'arrivals') html = V.viewArrivals(state);
+  else if (state.tab === 'worklog') html = V.viewWorklog(state);
   else html = V.viewMore(state);
   $('#view').innerHTML = html;
 }
@@ -128,6 +132,78 @@ const ACTIONS = {
       ${a.kind === 'photo' ? `<img src="${url}" style="width:100%;border-radius:16px" alt="">` : `<video src="${url}" controls style="width:100%;border-radius:16px"></video>`}
       <div class="tiny dim" style="margin-top:8px">${a.date}</div>
       <div class="btn-row"><button class="btn ghost" data-act="closeSheet">${t('c.close')}</button></div>`);
+  },
+  moneyEdit: () => openSheet(WORK.moneyFormHTML()),
+  moneySave: async () => {
+    const n = (id) => Number((document.getElementById(id) || {}).value || 0);
+    await saveSettings({ money: { salary: n('mo_salary'), parents: n('mo_parents'), grandma: n('mo_grandma'), loan: n('mo_loan'), fund: n('mo_fund'), commission: n('mo_comm'), startMonth: U.todayISO().slice(0, 7) } });
+    await reload(); closeSheet(); render(); toast(t('c.saved'));
+  },
+  moneyMark: async (el) => {
+    const month = el.dataset.month;
+    const fund = Number((state.settings.money || {}).fund || 0);
+    await db.put('money', { id: month, fund });
+    await reload(); render(); toast(t('c.saved'));
+  },
+  arrivalAdd: () => openSheet(WORK.arrivalFormHTML(null)),
+  arrivalOpen: (el) => {
+    const a = state.arrivals.find((x) => x.id === el.dataset.id);
+    if (a) openSheet(WORK.arrivalFormHTML(a));
+  },
+  arrStatus: (el) => {
+    const box = el.parentElement;
+    box.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+    el.classList.add('active');
+  },
+  arrivalSave: async (el) => {
+    const id = el.dataset.id;
+    const title = ((document.getElementById('a_title') || {}).value || '').trim();
+    if (!title) { toast('اكتب اسم البند'); return; }
+    const status = (document.querySelector('[data-act="arrStatus"].active') || {}).dataset;
+    const rec = {
+      id: id || U.uid('ar2'), title,
+      status: status && status.val ? status.val : 'todo',
+      date: (document.getElementById('a_date') || {}).value || '',
+      note: (document.getElementById('a_note') || {}).value || '',
+    };
+    await db.put('arrivals', rec); await reload(); closeSheet(); render(); toast(t('c.saved'));
+  },
+  arrivalDelete: async (el) => {
+    if (!confirm(t('c.confirmDelete'))) return;
+    await db.del('arrivals', el.dataset.id); await reload(); closeSheet(); render();
+  },
+  logAdd: () => openSheet(WORK.logFormHTML(null)),
+  logOpen: (el) => {
+    const e = state.worklog.find((x) => x.id === el.dataset.id);
+    if (e) openSheet(WORK.logFormHTML(e));
+  },
+  logKind: (el) => {
+    const box = el.parentElement;
+    box.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+    el.classList.add('active');
+  },
+  logSave: async (el) => {
+    const id = el.dataset.id;
+    const text = ((document.getElementById('l_text') || {}).value || '').trim();
+    if (!text) { toast('اكتب سطر'); return; }
+    const kind = (document.querySelector('[data-act="logKind"].active') || {}).dataset;
+    const rec = { id: id || U.uid('wl'), kind: kind && kind.val ? kind.val : 'learned', text, date: (document.getElementById('l_date') || {}).value || U.todayISO() };
+    await db.put('worklog', rec); await reload(); closeSheet(); render(); toast(t('c.saved'));
+  },
+  logDelete: async (el) => {
+    if (!confirm(t('c.confirmDelete'))) return;
+    await db.del('worklog', el.dataset.id); await reload(); closeSheet(); render();
+  },
+  logSummary: async () => {
+    const text = WORK.summaryText();
+    openSheet(`<h2>الملخص</h2><textarea class="textarea" style="min-height:240px;font-size:12.5px">${text.replace(/</g,'&lt;')}</textarea>
+      <div class="btn-row"><button class="btn primary" data-act="logShare">ابعت / انسخ</button>
+        <button class="btn ghost" data-act="closeSheet">${t('c.close')}</button></div>`);
+  },
+  logShare: async () => {
+    const text = WORK.summaryText();
+    if (navigator.share) { try { await navigator.share({ title: 'ملخص ٩٠ يوم', text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(text); toast('اتنسخ'); } catch (e) { toast('مش قادر ينسخ'); }
   },
   memCat: (el) => { state.memCat = el.dataset.cat; render(); },
   memImport: () => MEM.importMemories(),
@@ -348,6 +424,11 @@ async function boot() {
   await db.openDB();
   await seed();
   await reload();
+  if (!state.arrivals.length && !(await db.metaGet('arrivals_seeded'))) {
+    for (const it of WORK.ARRIVAL_DEFAULT) await db.put('arrivals', { id: it.id, title: it.title, status: 'todo', date: '', note: '' });
+    await db.metaSet('arrivals_seeded', new Date().toISOString());
+    await reload();
+  }
   X.applyTheme();
   X.applyLang();
   X.initInstall();
@@ -357,7 +438,7 @@ async function boot() {
     if (!document.hidden) X.checkReminders();
   });
   window.__lifeos = { state, reload, render, checkReminders: X.checkReminders };
-  window.__lifeosVersion = 'v10';
+  window.__lifeosVersion = 'v12';
   if ('serviceWorker' in navigator) {
     try {
       const reg = await navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' });

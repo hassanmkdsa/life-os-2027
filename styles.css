@@ -484,3 +484,24 @@ body[data-tab="memories"]::before{background:
 .mem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}
 .mem-cell{aspect-ratio:1;border-radius:13px;overflow:hidden;background:var(--charcoal-2);border:1px solid var(--line);padding:0}
 .mem-cell img{width:100%;height:100%;object-fit:cover}
+
+/* my links */
+.links-card{padding:6px 14px}
+.link-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;
+  border-bottom:1px solid var(--line);text-decoration:none;color:var(--white);font-size:14px}
+.link-row:last-child{border-bottom:none}
+.link-hint{font-size:11.5px;color:var(--muted-2);font-family:var(--font-en)}
+
+/* money, arrivals, work log */
+body[data-tab="money"]{--accent:#3F7F63;--accent-soft:#8FC7A9;--accent-tint:rgba(63,127,99,.16)}
+body[data-tab="money"]::before{background:radial-gradient(900px 420px at 100% -8%,rgba(63,127,99,.18),transparent 62%),radial-gradient(700px 380px at -10% 8%,rgba(201,162,39,.06),transparent 60%)}
+body[data-tab="arrivals"]{--accent:#4A6FA5;--accent-soft:#9DB8DD;--accent-tint:rgba(74,111,165,.16)}
+body[data-tab="arrivals"]::before{background:radial-gradient(900px 420px at 100% -8%,rgba(74,111,165,.18),transparent 62%),radial-gradient(700px 380px at -10% 8%,rgba(74,111,165,.08),transparent 60%)}
+body[data-tab="worklog"]{--accent:#6A5EA8;--accent-soft:#B3A9E0;--accent-tint:rgba(106,94,168,.16)}
+body[data-tab="worklog"]::before{background:radial-gradient(900px 420px at 100% -8%,rgba(106,94,168,.18),transparent 62%),radial-gradient(700px 380px at -10% 8%,rgba(106,94,168,.08),transparent 60%)}
+.money-card{border-color:var(--accent);background:var(--accent-tint)}
+.money-big{font-family:var(--font-en);font-size:26px;font-weight:600;margin:10px 0 2px}
+.arr-card{margin-bottom:9px}
+.arr-status{font-size:10.5px;padding:2px 8px;border-radius:99px;border:1px solid var(--line-strong);color:var(--muted)}
+.arr-status.done{border-color:rgba(95,163,127,.5);color:var(--green-soft);background:rgba(95,163,127,.12)}
+.arr-status.doing{border-color:var(--accent);color:var(--accent-soft);background:var(--accent-tint)}

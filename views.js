@@ -6,6 +6,7 @@ import { prayerStripHTML, checkinHTML, monthReviewPromptHTML, notebookHTML, arch
 import { CITIES } from './pray.js';
 import { footballHTML, homePromptHTML } from './foot.js';
 import { homeMemoriesHTML, memoriesHTML } from './mem.js';
+import { moneyHTML, arrivalsHTML, worklogHTML } from './work.js';
 
 const L = () => getLang();
 const CATS = ['faith', 'work', 'study', 'family', 'health', 'finance', 'social', 'travel'];
@@ -354,7 +355,23 @@ export function viewMore(s) {
       <button class="btn block" data-act="nav" data-tab="notebook" style="margin-bottom:9px">المفكرة (${s.notes.length})</button>
       <button class="btn block" data-act="nav" data-tab="archive" style="margin-bottom:9px">الأرشيف الشهري (${s.archive.length})</button>
       <button class="btn block" data-act="nav" data-tab="football" style="margin-bottom:9px">الكورة والأصحاب (${s.matches.length})</button>
-      <button class="btn block" data-act="nav" data-tab="memories">ذكريات (${s.memories.length})</button>
+      <button class="btn block" data-act="nav" data-tab="memories" style="margin-bottom:9px">ذكريات (${s.memories.length})</button>
+      <button class="btn block" data-act="nav" data-tab="money" style="margin-bottom:9px">عدّاد الفلوس</button>
+      <button class="btn block" data-act="nav" data-tab="arrivals" style="margin-bottom:9px">تشك ليست الوصول</button>
+      <button class="btn block" data-act="nav" data-tab="worklog">أول ٩٠ يوم في الشغل</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="section-title">روابطي</span></div>
+    <div class="card links-card">
+      <a class="link-row" href="https://linktr.ee/Al.hassansaid" target="_blank" rel="noopener">
+        <span>Linktree</span><span class="link-hint">كل الروابط</span></a>
+      <a class="link-row" href="https://www.instagram.com/hassan_saaiid" target="_blank" rel="noopener"><span>Instagram</span><span class="link-hint">@hassan_saaiid</span></a>
+      <a class="link-row" href="https://www.facebook.com/profile.php?id=100049933216470" target="_blank" rel="noopener"><span>Facebook</span><span class="link-hint">Alhassan Said</span></a>
+      <a class="link-row" href="https://wa.me/201121623305" target="_blank" rel="noopener"><span>WhatsApp</span><span class="link-hint">+20 112 162 3305</span></a>
+      <a class="link-row" href="https://www.linkedin.com/in/al-hassan-said-63ab18356" target="_blank" rel="noopener"><span>LinkedIn</span><span class="link-hint">Al-Hassan Said</span></a>
+      <a class="link-row" href="https://websiitee.github.io/AlHassan-Said-portfolio.-" target="_blank" rel="noopener"><span>Portfolio</span><span class="link-hint">الموقع الشخصي</span></a>
     </div>
   </div>
 
@@ -394,7 +411,7 @@ export function viewMore(s) {
     <div class="section-head"><span class="section-title">${t('more.about')}</span></div>
     <div class="card">
       <div class="small">${t('about.body')}</div>
-      <div class="tiny dim" style="margin-top:8px">${t('about.version')} 1.10 · ${t('app.tagline')} · ${window.__lifeosVersion || ''}</div>
+      <div class="tiny dim" style="margin-top:8px">${t('about.version')} 1.12 · ${t('app.tagline')} · ${window.__lifeosVersion || ''}</div>
       <div class="btn-row"><button class="btn sm danger" data-act="resetAll">${t('set.reset')}</button></div>
     </div>
   </div>`;
@@ -416,3 +433,7 @@ export function viewArchive(s) {
 export function viewFootball(s) { return footballHTML(); }
 
 export function viewMemories(s) { return memoriesHTML(); }
+
+export function viewMoney(s) { return moneyHTML(); }
+export function viewArrivals(s) { return arrivalsHTML(); }
+export function viewWorklog(s) { return worklogHTML(); }

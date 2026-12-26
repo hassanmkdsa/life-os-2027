@@ -23,6 +23,9 @@ export const state = {
   reviews: [],
   matches: [],
   memories: [],
+  money: [],
+  arrivals: [],
+  worklog: [],
   memUrls: {},
   memCat: 'alone',
   mediaUrls: {},
@@ -80,9 +83,9 @@ export const state = {
 
 export async function reload() {
   await db.openDB();
-  const [events, tasks, goals, habits, habitLogs, people, notes, archive, media, checkins, reviews, matches, memories, settings] = await Promise.all([
+  const [events, tasks, goals, habits, habitLogs, people, notes, archive, media, checkins, reviews, matches, memories, money, arrivals, worklog, settings] = await Promise.all([
     db.all('events'), db.all('tasks'), db.all('goals'), db.all('habits'), db.all('habitLogs'), db.all('people'),
-    db.all('notes'), db.all('archive'), db.all('media'), db.all('checkins'), db.all('reviews'), db.all('matches'), db.all('memories'), db.getSettings(),
+    db.all('notes'), db.all('archive'), db.all('media'), db.all('checkins'), db.all('reviews'), db.all('matches'), db.all('memories'), db.all('money'), db.all('arrivals'), db.all('worklog'), db.getSettings(),
   ]);
   state.events = events;
   state.tasks = tasks;
@@ -97,6 +100,9 @@ export async function reload() {
   state.reviews = reviews;
   state.matches = matches;
   state.memories = memories;
+  state.money = money;
+  state.arrivals = arrivals;
+  state.worklog = worklog;
   state.mediaUrls = {};
   for (const m of media) {
     try { state.mediaUrls[m.id] = URL.createObjectURL(m.blob); } catch (e) { /* skip */ }
