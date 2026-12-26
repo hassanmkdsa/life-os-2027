@@ -460,3 +460,14 @@ body[data-tab="more"]::before{background:
 .arch-vid{font-size:16px;color:var(--accent-soft)}
 .arch-note{padding:8px 0;border-top:1px solid var(--line)}
 .chip.rate{min-width:38px;text-align:center}
+
+/* football */
+body[data-tab="football"]{--accent:#2C7A82;--accent-soft:#7FC6CC;--accent-tint:rgba(44,122,130,.16)}
+body[data-tab="football"]::before{background:
+  radial-gradient(900px 420px at 100% -8%,rgba(44,122,130,.18),transparent 62%),
+  radial-gradient(700px 380px at -10% 8%,rgba(46,107,79,.10),transparent 60%)}
+.match-card{margin-bottom:9px}
+.tally-card{border-color:var(--accent);background:var(--accent-tint);margin-bottom:14px}
+.tally-row{padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.tally-row:last-child{border-bottom:none}
+.chip.fp{font-size:12px}

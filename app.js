@@ -6,6 +6,7 @@ import * as C from './crud.js';
 import * as X from './extra.js';
 import * as ECO from './eco.js';
 import * as LIFE from './life.js';
+import * as FOOT from './foot.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -37,6 +38,7 @@ function render() {
   else if (state.tab === 'goals') html = V.viewGoals(state);
   else if (state.tab === 'notebook') html = V.viewNotebook(state);
   else if (state.tab === 'archive') html = V.viewArchive(state);
+  else if (state.tab === 'football') html = V.viewFootball(state);
   else html = V.viewMore(state);
   $('#view').innerHTML = html;
 }
@@ -124,6 +126,52 @@ const ACTIONS = {
       <div class="tiny dim" style="margin-top:8px">${a.date}</div>
       <div class="btn-row"><button class="btn ghost" data-act="closeSheet">${t('c.close')}</button></div>`);
   },
+  footAdd: () => openSheet(FOOT.matchFormHTML()),
+  footPick: (el) => { el.classList.toggle('active'); },
+  footSave: async () => {
+    const val = (id) => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
+    const picked = [...document.querySelectorAll('#m_people .chip.active')].map((c) => c.dataset.name);
+    const extra = val('m_extra').split(/[،,]/).map((x) => x.trim()).filter(Boolean);
+    const names = [...new Set([...picked, ...extra])];
+    const rec = {
+      id: U.uid('mt'), date: val('m_date') || U.todayISO(), time: val('m_time'), pitch: val('m_pitch'),
+      note: val('m_note'), players: names.map((n) => ({ name: n, in: false })), createdAt: new Date().toISOString(),
+    };
+    await db.put('matches', rec); await reload(); closeSheet(); render(); toast(t('c.saved'));
+  },
+  footOpen: (el) => {
+    const m = state.matches.find((x) => x.id === el.dataset.id);
+    if (m) openSheet(FOOT.matchSheetHTML(m));
+  },
+  footToggle: async (el) => {
+    const m = state.matches.find((x) => x.id === el.dataset.id);
+    if (!m) return;
+    const i = Number(el.dataset.i);
+    if (!m.players[i]) return;
+    m.players[i].in = !m.players[i].in;
+    await db.put('matches', m); await reload(); render();
+    const fresh = state.matches.find((x) => x.id === el.dataset.id);
+    openSheet(FOOT.matchSheetHTML(fresh));
+  },
+  footInvite: async (el) => {
+    const m = state.matches.find((x) => x.id === el.dataset.id);
+    if (!m) return;
+    const text = FOOT.inviteText(m);
+    if (navigator.share) {
+      try { await navigator.share({ title: 'ماتش كورة', text }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(text); toast('اتنسخت الدعوة'); } catch (e) { toast('مش قادر ينسخ'); }
+  },
+  footMap: (el) => {
+    const m = state.matches.find((x) => x.id === el.dataset.id);
+    if (!m) return;
+    const q = encodeURIComponent((m.pitch || '') + ' ' + (state.settings.city || ''));
+    window.open('https://www.google.com/maps/search/?api=1&query=' + q, '_blank', 'noopener');
+  },
+  footDelete: async (el) => {
+    if (!confirm(t('c.confirmDelete'))) return;
+    await db.del('matches', el.dataset.id); await reload(); closeSheet(); render();
+  },
   monthReview: () => openSheet(LIFE.monthReviewFormHTML()),
   ratePick: (el) => {
     const grp = el.parentElement;
@@ -200,7 +248,7 @@ const ACTIONS = {
   deletePerson: (el) => C.deletePerson(el.dataset.id),
   saveHabit: (el) => C.saveHabit(el.dataset.id),
   deleteHabit: (el) => C.deleteHabit(el.dataset.id),
-  closeSheet: () => closeSheet(),
+  closeSheet: () => { closeSheet(); render(); },
   exportJson: () => X.exportJson(),
   importJson: () => X.importJson(),
   exportIcs: () => X.exportIcs(),

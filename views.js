@@ -3,6 +3,7 @@ import { t, getLang, quoteOfDay } from './i18n.js';
 import * as U from './util.js';
 import { cardHTML as ecoCardHTML } from './eco.js';
 import { prayerStripHTML, checkinHTML, monthReviewPromptHTML, notebookHTML, archiveHTML } from './life.js';
+import { footballHTML } from './foot.js';
 
 const L = () => getLang();
 const CATS = ['faith', 'work', 'study', 'family', 'health', 'finance', 'social', 'travel'];
@@ -346,7 +347,8 @@ export function viewMore(s) {
     <div class="section-head"><span class="section-title">مساحات شخصية</span></div>
     <div class="card">
       <button class="btn block" data-act="nav" data-tab="notebook" style="margin-bottom:9px">المفكرة (${s.notes.length})</button>
-      <button class="btn block" data-act="nav" data-tab="archive">الأرشيف الشهري (${s.archive.length})</button>
+      <button class="btn block" data-act="nav" data-tab="archive" style="margin-bottom:9px">الأرشيف الشهري (${s.archive.length})</button>
+      <button class="btn block" data-act="nav" data-tab="football">الكورة والأصحاب (${s.matches.length})</button>
     </div>
   </div>
 
@@ -407,3 +409,5 @@ export function viewArchive(s) {
       <button class="btn sm ghost" data-act="nav" data-tab="more">رجوع</button>
     </div>` + archiveHTML();
 }
+
+export function viewFootball(s) { return footballHTML(); }
