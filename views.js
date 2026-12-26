@@ -3,6 +3,7 @@ import { t, getLang, quoteOfDay } from './i18n.js';
 import * as U from './util.js';
 import { cardHTML as ecoCardHTML } from './eco.js';
 import { prayerStripHTML, checkinHTML, monthReviewPromptHTML, notebookHTML, archiveHTML } from './life.js';
+import { CITIES } from './pray.js';
 import { footballHTML, homePromptHTML } from './foot.js';
 
 const L = () => getLang();
@@ -370,11 +371,8 @@ export function viewMore(s) {
     <div class="section-head"><span class="section-title">${t('more.settings')}</span></div>
     <div class="card">
       <div class="list-row"><span class="lbl">${t('set.city')}</span>
-        <input class="input" id="setCity" style="max-width:150px;padding:8px 10px" value="${U.esc(s.settings.city || '')}"></div>
-      <div class="list-row"><span class="lbl">${t('set.tz')}</span>
-        <select class="select" id="setTz" style="max-width:170px;padding:8px 10px">
-          <option value="Asia/Riyadh" ${s.settings.tz === 'Asia/Riyadh' ? 'selected' : ''}>Asia/Riyadh</option>
-          <option value="Asia/Cairo" ${s.settings.tz === 'Asia/Cairo' ? 'selected' : ''}>Asia/Cairo</option>
+        <select class="select" id="setCityId" style="max-width:170px;padding:8px 10px">
+          ${CITIES.map((c) => `<option value="${c.id}" ${(s.settings.cityId || 'dammam') === c.id ? 'selected' : ''}>${c.ar}</option>`).join('')}
         </select></div>
       <div class="list-row"><span class="lbl">${t('set.theme')}</span>
         <button class="btn sm" data-act="toggleTheme">${s.settings.theme === 'light' ? t('set.light') : t('set.dark')}</button></div>
@@ -392,7 +390,7 @@ export function viewMore(s) {
     <div class="section-head"><span class="section-title">${t('more.about')}</span></div>
     <div class="card">
       <div class="small">${t('about.body')}</div>
-      <div class="tiny dim" style="margin-top:8px">${t('about.version')} 1.6 · ${t('app.tagline')} · ${window.__lifeosVersion || ''}</div>
+      <div class="tiny dim" style="margin-top:8px">${t('about.version')} 1.9 · ${t('app.tagline')} · ${window.__lifeosVersion || ''}</div>
       <div class="btn-row"><button class="btn sm danger" data-act="resetAll">${t('set.reset')}</button></div>
     </div>
   </div>`;

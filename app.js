@@ -7,11 +7,12 @@ import * as X from './extra.js';
 import * as ECO from './eco.js';
 import * as LIFE from './life.js';
 import * as FOOT from './foot.js';
+import { CITIES } from './pray.js';
 
 const $ = (s) => document.querySelector(s);
 
 const DEFAULT_SETTINGS = {
-  lang: 'ar', theme: 'dark', city: 'الدمام', country: 'SA', tz: 'Asia/Riyadh',
+  lang: 'ar', theme: 'dark', city: 'الدمام', cityId: 'dammam', country: 'SA',
   notifications: false, quiet: { from: '23:00', to: '06:00' }, weekStart: 6, onboarded: true,
 };
 
@@ -315,13 +316,12 @@ document.addEventListener('click', (e) => {
 });
 
 document.addEventListener('change', async (e) => {
-  if (e.target.id === 'setCity') {
-    await saveSettings({ city: e.target.value.trim() });
+  if (e.target.id === 'setCityId') {
+    const id = e.target.value;
+    const city = CITIES.find((c) => c.id === id);
+    await saveSettings({ cityId: id, city: city ? city.ar : '' });
+    await reload();
     render();
-    toast(t('c.saved'));
-  }
-  if (e.target.id === 'setTz') {
-    await saveSettings({ tz: e.target.value });
     toast(t('c.saved'));
   }
 });
@@ -345,7 +345,7 @@ async function boot() {
     if (!document.hidden) X.checkReminders();
   });
   window.__lifeos = { state, reload, render, checkReminders: X.checkReminders };
-  window.__lifeosVersion = 'v7';
+  window.__lifeosVersion = 'v9';
   if ('serviceWorker' in navigator) {
     try {
       const reg = await navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' });

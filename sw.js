@@ -1,5 +1,5 @@
 // sw.js — offline shell + fast takeover on new deployments
-const CACHE = 'life-os-v7';
+const CACHE = 'life-os-v9';
 const ASSETS = [
   './', './index.html', './styles.css', './app.js', './views.js', './forms.js', './crud.js',
   './state.js', './extra.js', './db.js', './util.js', './i18n.js', './eco.js', './life.js',
