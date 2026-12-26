@@ -76,6 +76,7 @@ export const state = {
 
   get upcomingBdays() {
     return this.people
+      .filter((p) => !p.memorial)
       .map((p) => ({ p, nb: U.nextBirthday(p) }))
       .filter((x) => x.nb && U.diffDays(U.todayISO(), x.nb) <= 90)
       .sort((a, b) => a.nb.localeCompare(b.nb))
@@ -84,6 +85,7 @@ export const state = {
 
   get peopleSorted() {
     return this.people.slice().sort((a, b) => {
+      if (!!a.memorial !== !!b.memorial) return a.memorial ? 1 : -1;
       const na = U.nextBirthday(a) || '9999', nb = U.nextBirthday(b) || '9999';
       return na.localeCompare(nb);
     });

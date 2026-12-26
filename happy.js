@@ -1,4 +1,5 @@
 // happy.js — جرعة اليوم (three slots), برطمان السعادة (favourites), امتنان
+// Fixed, hand-written pool. No generation, no templates. Lines render exactly as stored.
 import { state, db, U } from './state.js';
 import { t, getLang } from './i18n.js';
 
@@ -8,94 +9,205 @@ export const SLOTS = [
   { id: 'end', ar: 'آخر اليوم', en: 'End of day' },
 ];
 
-// English attributed lines: author + work verified. Everything unattributed is an original line.
-export const POOLS = {
-  en: {
-    morning: [
-      { text: 'Nothing great in the world has been accomplished without passion.', by: 'Hegel, Philosophy of History' },
-      { text: 'The snake which cannot cast its skin has to die.', by: 'Friedrich Nietzsche, Daybreak' },
-      { text: 'If we have our own why in life, we shall get along with almost any how.', by: 'Friedrich Nietzsche, Twilight of the Idols' },
-      { text: 'Morning. A new page, not a verdict ♡' },
-      { text: 'Start small. Start now ♡' },
-      { text: 'You do not have to see the whole road. Take the first step ♡' },
-      { text: 'Today is not a test. It is a chance ♡' },
-      { text: 'Begin before you feel ready ♡' },
-      { text: 'One honest hour before noon can change the day ♡' },
-      { text: 'Wake up for something you love ♡' },
-      { text: 'The morning asks you to be present, not perfect ♡' },
-    ],
-    midday: [
-      { text: 'What does not kill me makes me stronger.', by: 'Friedrich Nietzsche, Twilight of the Idols' },
-      { text: 'I learned that courage was not the absence of fear, but the triumph over it.', by: 'Nelson Mandela, Long Walk to Freedom' },
-      { text: 'The ego is not master in its own house.', by: 'Sigmund Freud, A Difficulty in the Path of Psycho-Analysis' },
-      { text: 'Halfway is not behind. Keep going ♡' },
-      { text: 'Rest a minute, then return ♡' },
-      { text: 'What you do now is what counts ♡' },
-      { text: 'Stay with it a little longer ♡' },
-      { text: 'You are closer than you think ♡' },
-      { text: 'One thing at a time is still progress ♡' },
-      { text: 'Tired is not finished ♡' },
-      { text: 'Keep your pace, not theirs ♡' },
-    ],
-    end: [
-      { text: 'The best way out is always through.', by: 'Robert Frost, "A Servant to Servants"' },
-      { text: 'We suffer more often in imagination than in reality.', by: 'Seneca, Letters to Lucilius 13' },
-      { text: 'The day is done. Let it be done ♡' },
-      { text: 'Thank you for today, even the hard parts ♡' },
-      { text: 'Rest is not a reward. It is part of the work ♡' },
-      { text: 'Whatever today was, you showed up ♡' },
-      { text: 'Leave tomorrow for tomorrow ♡' },
-      { text: 'Breathe out. You did enough ♡' },
-      { text: 'A quiet night is also a win ♡' },
-      { text: 'Sleep well. Tomorrow starts clean ♡' },
-    ],
+// his own saved كتكوتي lines — general, so they rotate through all three slots
+export const KATKOTY = [
+  {
+    "text": "لديك حوالي سبعة أيام لتتخلص من ذلك الشيء الذي لا يستحق أن ينتقل معك إلى عامك الجديد؛ ربما شخص، عادة، أو فكرة."
   },
-  ar: {
-    morning: [
-      { text: 'صباح الخير، النهاردة صفحة جديدة ♡' },
-      { text: 'ابدأ صغير، وكمّل ♡' },
-      { text: 'النهاردة فيه فرصة، وانت اللي تفتحها ♡' },
-      { text: 'خد نفس، وسمّي ربنا، وابدأ ♡' },
-      { text: 'مش لازم تعمل كل حاجة، اعمل أول حاجة ♡' },
-      { text: 'يومك بيبدأ من نيتك ♡' },
-      { text: 'اصحى للي بتحبه ♡' },
-      { text: 'اللهم اجعل أول النهار بركة ♡', by: 'دعاء' },
-      { text: 'خطوة واحدة النهاردة تكفي ♡' },
-      { text: 'رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي ♡', by: 'طه ٢٥–٢٦' },
-    ],
-    midday: [
-      { text: 'انت في نص الطريق، كمّل ♡' },
-      { text: 'لو تعبت، ارتاح دقيقة وارجع ♡' },
-      { text: 'اللي بتعمله دلوقتي هو اللي هيفرق ♡' },
-      { text: 'ماتقارنش نفسك، كمّل انت ♡' },
-      { text: 'شد حيلك شوية، الباقي قريب ♡' },
-      { text: 'اللهم أعني على ما بقي من يومي ♡', by: 'دعاء' },
-      { text: 'خد استراحة قصيرة، مش استسلام ♡' },
-      { text: 'انت أقرب مما بتفتكر ♡' },
-      { text: 'ركّز على الحاجة اللي قدامك بس ♡' },
-      { text: 'وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ ♡', by: 'الطلاق ٣' },
-    ],
-    end: [
-      { text: 'خلصت يومك، ارتاح ♡' },
-      { text: 'الحمد لله على اللي كان واللي ماكانش ♡' },
-      { text: 'سيب بكرة لبكرة، ونام مرتاح ♡' },
-      { text: 'مهما كان يومك، انت حاولت ♡' },
-      { text: 'اشكر نفسك شوية، انت تعبت ♡' },
-      { text: 'الليل للراحة، مش للحساب ♡' },
-      { text: 'اللهم اجعل ليلتنا سكينة ♡', by: 'دعاء' },
-      { text: 'كل حاجة تمام، خد نفس ونام ♡' },
-      { text: 'بكرة يبدأ من تاني، وده كرم من ربنا ♡' },
-      { text: 'إِنَّ مَعَ الْعُسْرِ يُسْرًا ♡', by: 'الشرح ٦' },
-    ],
+  {
+    "text": "يُضئ الله لك بالظن الجميل نجومًا قد انطفأت بصدرك."
   },
+  {
+    "text": "بسم الله نبدأ يومًا جديدًا، آملين ألا تتعثّر خطانا، ألا نضِلّ أو نُضَلّ، ألا نزِلّ أو نُزَلّ. اللهم استخدمنا ولا تستبدلنا، وانفعنا وانفع بنا."
+  },
+  {
+    "text": "ليس لك من الأمر شيء. إن صبرتم أُجرتم، وأمر الله نافذ. واعلم أن ما أصابك لم يكن ليخطئك، وما أخطأك لم يكن ليصيبك."
+  },
+  {
+    "text": "وتقسو الحياة ليريك الله أن لا أحد يستقبلك بجميع مشاعرك ومزاجك وظروفك إلا الله. يسمعك، ويعلم حالك، ويدري ما سيسعدك، وبيده كل شيء."
+  },
+  {
+    "text": "ربنا مش هيضيّع صبرك، هانت والجاي أيام جبرك."
+  },
+  {
+    "text": "كلما ظننت بالله أنه سيُرضيك، سيُعطيك أضعاف ظنك."
+  },
+  {
+    "text": "هتؤجر إن شاء الله على كل مرة كنت مش قادر تعافر وتحاول تاني، وهتؤجر على ضغطك على نفسك عشان تعدي الفترة اللي مش بتعدي."
+  },
+  {
+    "text": "أصبَحنا نسألك معيّتك وحِفظك، فلا يضرّنا من أمر الدنيا شيء."
+  },
+  {
+    "text": "لرُبما يعوضك الله بشيء أحب إليك مما فقدت."
+  },
+  {
+    "text": "غدًا سيتحول التعب إلى بساتين من الأحلام الملموسة، وسنجلس في آخر الطريق فرحين بما آتانا الله من فضله."
+  },
+  {
+    "text": "عساها تأتي كما تمنيت، وتُقدّر كما دعوت."
+  },
+  {
+    "text": "من راعته عين الله لن تضره أعين الناس."
+  },
+  {
+    "text": "الدنيا تأتي راغمة للمتخلي. فلا تُعلّق قلبك بها، وتذكّر أن من ترك شيئًا لله أعطاه الله فوق ما يتمناه."
+  },
+  {
+    "text": "لو علِمت استماع الله لك حال دعائك، لاستحيت أن تظن أنها لن تُقبل. فاستغثه يُغثك، وألحّ عليه، فإنه يحب المُلحّين."
+  },
+  {
+    "text": "لا تحزن إنّ الله معنا. ثقتك في أن الله معك كفيلة أن تُزيل أعمق نقطة من الحزن في قلبك."
+  },
+  {
+    "text": "ثم ماذا؟ ثم يعوضك الله، ويغسل قلبك بفرحة تمحي كل خيبة وألم."
+  },
+  {
+    "text": "اجعل يومك عامرًا بذكر الله، ولا تنسَ تحصين نفسك بأذكار الصباح: اللهم إني أسألك خير هذا اليوم، فتحه ونصره ونوره وبركته وهداه."
+  },
+  {
+    "text": "كأنما الفجرُ مبعوثٌ يُنبئنا أن الشدائد يأتي بعدها الفرج."
+  },
+  {
+    "text": "اللهم صيّبًا نافعًا ورزقًا واسعًا طيبًا مباركًا فيه، وافتح لي أبواب رحمتك وارزقني من حيث لا أحتسب."
+  },
+  {
+    "text": "قد كان ربّك في سنوات عمرك كلها أرحم بك من كل ما تحدّثك به نفسك من مخاوف. فإذا كان هذا عهدك به في ما مضى، فليكن هذا ظنّك به في ما هو آت."
+  }
+];
+
+export const AR = {
+  morning: [
+  {
+    "text": "النهاردة مش محتاج تكون أحسن من حد، محتاج تكون أحسن من إمبارح بحاجة صغيرة."
+  },
+  {
+    "text": "قبل ما الدنيا تطلب منك حاجة، اطلب من ربك التوفيق، والباقي هيمشي."
+  },
+  {
+    "text": "ابدأ باللي قدامك، مش باللي في دماغك. الشغل هو اللي بيوضّح الطريق."
+  },
+  {
+    "text": "الصبح فرصة تبدأ من غير ما تشيل أخطاء إمبارح معاك."
+  },
+  {
+    "text": "متستناش يوم يكون فيه مزاج. اعمل ولو من غير مزاج، والمزاج بييجي وهو شايفك بتعمل."
+  },
+  {
+    "text": "اللي هتعمله النهاردة في نص ساعة، أحسن من اللي ناوي تعمله بكرة في ساعة."
+  },
+  {
+    "text": "يومك مش محتاج يكون مثالي، محتاج يكون مشغول بحاجة صح."
+  },
+  {
+    "text": "ربنا بيبارك في القليل اللي معاك، فمتقللش من اللي في إيدك."
+  }
+],
+  midday: [
+  {
+    "text": "انت في النص، والنص أصعب مكان. كمّل."
+  },
+  {
+    "text": "التعب مش دليل إنك غلط، التعب دليل إنك بتعمل حاجة."
+  },
+  {
+    "text": "اللي بيسيب في النص بيخسر التعب كله وما بياخدش النتيجة."
+  },
+  {
+    "text": "مش كل يوم شغل بيبان، لكن كل يوم شغل بيتحسب."
+  },
+  {
+    "text": "لو حسيت إنك بطيء، افتكر إن الثابت أقوى من السريع."
+  },
+  {
+    "text": "الإصرار مش إنك متتعبش، الإصرار إنك تفضل بعد التعب."
+  },
+  {
+    "text": "مفيش حاجة كويسة بتيجي بسهولة. دي مش تعزية، دي الفرق بين اللي بيكمل واللي بيقف."
+  },
+  {
+    "text": "ساعة تركيز واحدة بتساوي يوم كامل مشتت."
+  }
+],
+  end: [
+  {
+    "text": "اليوم خلص، وخلّي اللي فيه فيه. انت محتاج تنام، مش تحاسب نفسك."
+  },
+  {
+    "text": "اللي عملته النهاردة كفاية، واللي مقدرتش تعمله هتعمله بكرة."
+  },
+  {
+    "text": "الحمد لله على يوم عدّى، وعلى نعمة إنك لسه بتقدر تحاول."
+  },
+  {
+    "text": "سيب اللي في دماغك على الورق، ونام."
+  },
+  {
+    "text": "مفيش حد بيكسب كل يوم، المهم إنك لسه في اللعبة."
+  },
+  {
+    "text": "دور على حاجة واحدة حلوة حصلت النهاردة. هتلاقيها."
+  },
+  {
+    "text": "ربنا ما بينساش تعبك، حتى لو محدش شافه."
+  },
+  {
+    "text": "ارتاح بجد. الراحة جزء من الشغل، مش ضده."
+  }
+],
 };
+
+export const EN = [
+  {
+    "text": "It is not that we have a short time to live, but that we waste a lot of it.",
+    "author": "Seneca",
+    "work": "On the Shortness of Life"
+  },
+  {
+    "text": "He who has a why to live can bear almost any how.",
+    "author": "Friedrich Nietzsche",
+    "work": "Twilight of the Idols"
+  },
+  {
+    "text": "When we are no longer able to change a situation, we are challenged to change ourselves.",
+    "author": "Viktor Frankl",
+    "work": "Man's Search for Meaning"
+  },
+  {
+    "text": "You do not rise to the level of your goals. You fall to the level of your systems.",
+    "author": "James Clear",
+    "work": "Atomic Habits"
+  },
+  {
+    "text": "First say to yourself what you would be; then do what you have to do.",
+    "author": "Epictetus",
+    "work": "Discourses"
+  },
+  {
+    "text": "Waste no more time arguing about what a good man should be. Be one.",
+    "author": "Marcus Aurelius",
+    "work": "Meditations"
+  },
+  {
+    "text": "Difficulties strengthen the mind, as labour does the body.",
+    "author": "Seneca",
+    "work": "Letters"
+  }
+];
 
 const lang = () => (state.doseLang === 'en' ? 'en' : 'ar');
 const dayNumber = () => Math.floor(U.parseISO(U.todayISO()).getTime() / 86400000);
+const slotIndex = (id) => Math.max(0, SLOTS.findIndex((s) => s.id === id));
+
+export function poolFor(slotId) {
+  if (lang() === 'en') return EN;
+  return AR[slotId].concat(KATKOTY);
+}
 
 export function doseOfDay(slotId) {
-  const pool = POOLS[lang()][slotId];
-  return pool[dayNumber() % pool.length];
+  const pool = poolFor(slotId);
+  const step = lang() === 'en' ? 3 : 11;
+  return pool[(dayNumber() + slotIndex(slotId) * step) % pool.length];
 }
 
 const isFav = (d) => state.jar.some((j) => j.text === d.text);
@@ -125,7 +237,7 @@ export function doseHTML() {
           </span>
         </div>
         <div class="dose-line ${lang() === 'en' ? 'en' : ''}">${U.esc(d.text)}</div>
-        ${d.by ? `<div class="dose-by">— ${U.esc(d.by)}</div>` : ''}
+        ${d.author ? `<div class="dose-by">— ${U.esc(d.author)}${d.work ? ', ' + U.esc(d.work) : ''}</div>` : ''}
       </div>`;
     }).join('')}
     <div class="dose-grat">
@@ -149,7 +261,7 @@ export function jarHTML() {
       ${list.length ? list.map((j) => `<div class="card tight jar-item">
         ${j.slot ? `<div class="dose-slot-name" style="margin-bottom:4px">${slotName(j.slot)}</div>` : ''}
         <div class="dose-line ${j.lang === 'en' ? 'en' : ''}">${U.esc(j.text)}</div>
-        ${j.by ? `<div class="dose-by">— ${U.esc(j.by)}</div>` : ''}
+        ${j.author ? `<div class="dose-by">— ${U.esc(j.author)}${j.work ? ', ' + U.esc(j.work) : ''}</div>` : ''}
         <div class="dose-actions">
           <button class="dose-btn" data-act="jarShare" data-id="${j.id}">↗</button>
           <button class="dose-btn" data-act="jarRemove" data-id="${j.id}">✕</button>

@@ -574,3 +574,8 @@ body[data-tab="english"]::before,body[data-tab="words"]::before,body[data-tab="w
 .dose-slot-actions{display:flex;gap:6px}
 .dose-slot .dose-line{margin-top:6px}
 .dose-slot .dose-btn{width:28px;height:26px;font-size:12px}
+
+/* memorial person */
+.mem-row .avatar{background:rgba(255,255,255,.05);color:var(--muted)}
+.mem-row .item-title{font-weight:500}
+.mem-row .item-sub span{color:var(--muted)}

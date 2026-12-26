@@ -153,20 +153,20 @@ const ACTIONS = {
     const d = HAP.doseOfDay(el.dataset.slot);
     const cur = state.jar.find((j) => j.text === d.text);
     if (cur) await db.del('jar', cur.id);
-    else await db.put('jar', { id: U.uid('jar'), text: d.text, by: d.by || '', lang: state.doseLang, slot: el.dataset.slot, at: new Date().toISOString() });
+    else await db.put('jar', { id: U.uid('jar'), text: d.text, author: d.author || '', work: d.work || '', lang: state.doseLang, slot: el.dataset.slot, at: new Date().toISOString() });
     await reload(); render();
     toast(cur ? 'شيلتها من البرطمان' : 'دخلت البرطمان');
   },
   doseShare: async (el) => {
     const d = HAP.doseOfDay(el.dataset.slot);
-    const text = d.by ? `${d.text}\n— ${d.by}` : d.text;
+    const text = d.author ? `${d.text}\n— ${d.author}${d.work ? ', ' + d.work : ''}` : d.text;
     if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(text); toast('اتنسخت'); } catch (e) { toast('مش قادر ينسخ'); }
   },
   jarShare: async (el) => {
     const j = state.jar.find((x) => x.id === el.dataset.id);
     if (!j) return;
-    const text = j.by ? `${j.text}\n— ${j.by}` : j.text;
+    const text = j.author ? `${j.text}\n— ${j.author}${j.work ? ', ' + j.work : ''}` : j.text;
     if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(text); toast('اتنسخت'); } catch (e) { toast('مش قادر ينسخ'); }
   },
@@ -509,6 +509,13 @@ const ACTIONS = {
   deleteTask: (el) => C.deleteTask(el.dataset.id),
   saveGoal: (el) => C.saveGoal(el.dataset.id),
   deleteGoal: (el) => C.deleteGoal(el.dataset.id),
+  pMemorial: (el) => {
+    const hidden = document.getElementById('f_memorial');
+    if (!hidden) return;
+    const on = hidden.value !== '1';
+    hidden.value = on ? '1' : '0';
+    el.classList.toggle('active', on);
+  },
   savePerson: (el) => C.savePerson(el.dataset.id),
   deletePerson: (el) => C.deletePerson(el.dataset.id),
   saveHabit: (el) => C.saveHabit(el.dataset.id),
@@ -642,7 +649,7 @@ async function boot() {
     if (!document.hidden) X.checkReminders();
   });
   window.__lifeos = { state, reload, render, checkReminders: X.checkReminders };
-  window.__lifeosVersion = 'v16';
+  window.__lifeosVersion = 'v17';
   if ('serviceWorker' in navigator) {
     try {
       const reg = await navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' });

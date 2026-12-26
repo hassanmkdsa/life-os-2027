@@ -81,6 +81,14 @@ export function personForm(p) {
   return `<h2>${p ? t('c.edit') : t('bdays.new')}</h2>
   <div class="field"><label>${t('form.name')}</label><input class="input" id="f_name" value="${U.esc(x.name)}"></div>
   <div class="field"><label>${t('form.relation')}</label><input class="input" id="f_relation" value="${U.esc(x.relation || '')}" placeholder="أمي، صاحبي، ..."></div>
+  <input type="hidden" id="f_memorial" value="${x.memorial ? '1' : '0'}">
+  <div class="field"><label>تذكار</label>
+    <div class="chips">
+      <button type="button" class="chip ${x.memorial ? 'active' : ''}" data-act="pMemorial">شخص مش معانا</button>
+    </div>
+    <div class="tiny dim" style="margin-top:6px">لو مفعّل، مش هيظهر في أعياد الميلاد ولا التنبيهات، وملفه بيفضل محفوظ.</div>
+  </div>
+  <div class="field"><label>تاريخ التذكار (اختياري)</label><input class="input" type="date" id="f_passedOn" value="${x.passedOn || ''}"></div>
   <div class="field"><label>${t('form.birthday')}</label><input class="input" type="date" id="f_birthday" value="${x.birthday || ''}"></div>
   <div class="field"><label>${t('form.phone')} (${t('c.optional')})</label><input class="input" id="f_phone" type="tel" value="${U.esc(x.phone || '')}"></div>
   <div class="two-col">

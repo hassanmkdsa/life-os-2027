@@ -8,6 +8,7 @@ export const MEM_CATS = [
   { id: 'friends', ar: 'الأصحاب' },
   { id: 'wins', ar: 'إنجازات' },
   { id: 'messages', ar: 'رسايل' },
+  { id: 'memorial', ar: 'تذكار' },
 ];
 
 const catName = (id) => (MEM_CATS.find((c) => c.id === id) || MEM_CATS[0]).ar;

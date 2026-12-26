@@ -106,6 +106,7 @@ export async function checkReminders() {
 
   // birthdays: 7 days, 2 days, same day at 09:00
   for (const p of state.people) {
+    if (p.memorial) continue;
     const nb = U.nextBirthday(p);
     if (!nb) continue;
     const days = U.diffDays(nowISO, nb);
@@ -230,7 +231,7 @@ export function exportIcs() {
     rrule: ev.repeat && ev.repeat.freq && ev.repeat.freq !== 'none' ? `FREQ=${ev.repeat.freq.toUpperCase()}` : null,
   }));
   state.people.forEach((p) => {
-    if (!p.birthday) return;
+    if (p.memorial || !p.birthday) return;
     const b = p.birthday.split('-');
     const md = b.length === 3 ? `${b[1]}${b[2]}` : `${b[0]}${b[1]}`;
     const y = b.length === 3 ? b[0] : '2000';

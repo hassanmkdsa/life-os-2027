@@ -137,6 +137,8 @@ export async function savePerson(id) {
     giftIdea: val('f_gift'),
     giftBudget: val('f_budget'),
     notes: val('f_notes'),
+    memorial: val('f_memorial') === '1',
+    passedOn: val('f_passedOn') || (existing ? existing.passedOn || '' : ''),
     greetedYear: existing ? existing.greetedYear || null : null,
     lastContact: existing ? existing.lastContact || null : null,
   };

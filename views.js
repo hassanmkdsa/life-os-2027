@@ -131,6 +131,16 @@ export function viewToday(s) {
 
 export function bdayRow(p) {
   const lang = L();
+  if (p.memorial) {
+    const d = p.passedOn ? U.parseISO(p.passedOn) : null;
+    return `<div class="bday mem-row" data-act="openPerson" data-id="${p.id}">
+      <div class="avatar">${U.esc((p.name || '?').trim().charAt(0))}</div>
+      <div class="grow">
+        <div class="item-title">${U.esc(p.name)}</div>
+        <div class="item-sub">${p.relation ? `<span>${U.esc(p.relation)}</span>` : ''}${d ? `<span>${d.getDate()} ${U.monthName(d.getMonth(), lang)} ${d.getFullYear()}</span>` : ''}</div>
+      </div>
+    </div>`;
+  }
   const nb = U.nextBirthday(p);
   if (!nb) return '';
   const days = U.diffDays(U.todayISO(), nb);
@@ -416,7 +426,7 @@ export function viewMore(s) {
     <div class="section-head"><span class="section-title">${t('more.about')}</span></div>
     <div class="card">
       <div class="small">${t('about.body')}</div>
-      <div class="tiny dim" style="margin-top:8px">${t('about.version')} 1.16 · ${t('app.tagline')} · ${window.__lifeosVersion || ''}</div>
+      <div class="tiny dim" style="margin-top:8px">${t('about.version')} 1.17 · ${t('app.tagline')} · ${window.__lifeosVersion || ''}</div>
       <div class="btn-row"><button class="btn sm danger" data-act="resetAll">${t('set.reset')}</button></div>
     </div>
   </div>`;
