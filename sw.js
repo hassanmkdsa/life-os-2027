@@ -1,5 +1,5 @@
 // sw.js — offline shell cache
-const CACHE = 'life-os-v2';
+const CACHE = 'life-os-v3';
 const ASSETS = [
   './', './index.html', './styles.css', './app.js', './views.js', './forms.js', './crud.js',
   './state.js', './extra.js', './db.js', './util.js', './i18n.js', './manifest.webmanifest',

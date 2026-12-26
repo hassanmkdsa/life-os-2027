@@ -1,6 +1,7 @@
 // views.js — render functions (pure: state in, HTML out)
 import { t, getLang, quoteOfDay } from './i18n.js';
 import * as U from './util.js';
+import { cardHTML as ecoCardHTML } from './eco.js';
 
 const L = () => getLang();
 const CATS = ['faith', 'work', 'study', 'family', 'health', 'finance', 'social', 'travel'];
@@ -93,6 +94,11 @@ export function viewToday(s) {
     <div class="section-head"><span class="section-title">${t('home.bdays')}</span>
       <button class="section-link" data-act="nav" data-tab="more">${t('home.viewAll')}</button></div>
     ${bdays.length ? bdays.map(bdayRow).join('') : `<div class="empty">${t('home.noneUpcoming')}</div>`}
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="section-title">EcoIntelligence</span></div>
+    ${ecoCardHTML()}
   </div>
 
   <div class="section">

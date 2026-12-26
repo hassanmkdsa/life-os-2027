@@ -4,6 +4,7 @@ import { t, getLang } from './i18n.js';
 import * as V from './views.js';
 import * as C from './crud.js';
 import * as X from './extra.js';
+import * as ECO from './eco.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -21,6 +22,7 @@ async function seed() {
 
 function render() {
   const lang = getLang();
+  document.body.dataset.tab = state.tab;
   document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === state.tab));
   const sub = $('#brandSub');
   if (sub) sub.textContent = lang === 'ar' ? '٢٠٢٧' : '2027';
@@ -133,6 +135,66 @@ const ACTIONS = {
   toggleNotify: () => X.toggleNotify(),
   resetAll: () => X.resetAll(),
   installApp: () => X.promptInstall(),
+  ecoStart: (el) => {
+    ECO.startWizard(el.dataset.kind || 'new');
+    openSheet(ECO.wizardHTML());
+  },
+  ecoPickKind: (el) => {
+    const w = ECO.wizard();
+    w.kind = el.dataset.kind;
+    w.typeId = w.kind === 'review' ? 'review' : (w.typeId && w.typeId !== 'review' ? w.typeId : null);
+    w.outputs.parts = ECO.defaultParts(w.kind);
+    openSheet(ECO.wizardHTML());
+  },
+  ecoPickType: (el) => {
+    ECO.pickType(el.dataset.type);
+    openSheet(ECO.wizardHTML());
+  },
+  ecoPickFormat: (el) => {
+    ECO.pickFormat(el.dataset.format);
+    openSheet(ECO.wizardHTML());
+  },
+  ecoPickPart: (el) => {
+    ECO.togglePart(el.dataset.part);
+    openSheet(ECO.wizardHTML());
+  },
+  ecoNext: async () => {
+    const w = ECO.wizard();
+    if (!w) return;
+    if (w.step === 2) {
+      ECO.readStepInputs();
+      const missing = ECO.validateStep();
+      if (missing.length) { toast('ناقص: ' + missing.slice(0, 2).join('، ')); return; }
+    }
+    if (w.step === 3) {
+      await saveSettings({ project: { ...w.answers } });
+      state.settings.project = { ...w.answers };
+      await ECO.saveBrief();
+    }
+    w.step = Math.min(w.step + 1, 5);
+    openSheet(ECO.wizardHTML());
+  },
+  ecoBack: () => {
+    const w = ECO.wizard();
+    if (!w) return;
+    w.step = Math.max(w.step - 1, 0);
+    openSheet(ECO.wizardHTML());
+  },
+  ecoDownload: () => {
+    ECO.downloadBrief();
+    toast('الملف اتنزل');
+  },
+  ecoShare: async () => {
+    const res = await ECO.shareText(ECO.buildBrief());
+    if (res === 'shared') toast('اتفتح شيت المشاركة — اختار Instinct');
+    else if (res === 'copied') toast('اتنسخ. الصقه في شات Instinct');
+    else if (res === 'aborted') return;
+    else toast('مش قادر يشارك، نزّل الملف وابعته');
+  },
+  ecoRestart: () => {
+    ECO.resetWizard();
+    closeSheet();
+  },
 };
 
 document.addEventListener('click', (e) => {
