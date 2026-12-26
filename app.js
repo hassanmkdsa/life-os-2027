@@ -176,6 +176,7 @@ async function boot() {
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) X.checkReminders();
   });
+  window.__lifeos = { state, reload, render, checkReminders: X.checkReminders };
   if ('serviceWorker' in navigator) {
     try { await navigator.serviceWorker.register('./sw.js', { scope: './' }); } catch (e) { /* offline shell unavailable */ }
   }
