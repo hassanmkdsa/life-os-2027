@@ -177,9 +177,7 @@ async function boot() {
     if (!document.hidden) X.checkReminders();
   });
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
+    try { await navigator.serviceWorker.register('./sw.js', { scope: './' }); } catch (e) { /* offline shell unavailable */ }
   }
 }
 
