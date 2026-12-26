@@ -5,6 +5,7 @@ import * as V from './views.js';
 import * as C from './crud.js';
 import * as X from './extra.js';
 import * as ECO from './eco.js';
+import * as LIFE from './life.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -34,6 +35,8 @@ function render() {
   else if (state.tab === 'calendar') html = V.viewCalendar(state);
   else if (state.tab === 'tasks') html = V.viewTasks(state);
   else if (state.tab === 'goals') html = V.viewGoals(state);
+  else if (state.tab === 'notebook') html = V.viewNotebook(state);
+  else if (state.tab === 'archive') html = V.viewArchive(state);
   else html = V.viewMore(state);
   $('#view').innerHTML = html;
 }
@@ -67,6 +70,78 @@ function fabSheet() {
 // ---------- delegation ----------
 const ACTIONS = {
   nav: (el) => { state.tab = el.dataset.tab; render(); window.scrollTo({ top: 0 }); },
+  ciToggle: async (el) => {
+    const c = LIFE.todayCheckin();
+    c[el.dataset.id] = !c[el.dataset.id];
+    await db.put('checkins', c); await reload(); render();
+  },
+  ciPrayer: async (el) => {
+    const c = LIFE.todayCheckin();
+    c.prayers = c.prayers || {};
+    c.prayers[el.dataset.id] = !c.prayers[el.dataset.id];
+    await db.put('checkins', c); await reload(); render();
+  },
+  noteNew: () => openSheet(LIFE.noteFormHTML(null)),
+  noteOpen: (el) => {
+    const n = state.notes.find((x) => x.id === el.dataset.id);
+    if (n) openSheet(LIFE.noteFormHTML(n));
+  },
+  noteSave: async (el) => {
+    const id = el.dataset.id;
+    const title = (document.getElementById('n_title') || {}).value || '';
+    const text = (document.getElementById('n_text') || {}).value || '';
+    const existing = id ? state.notes.find((x) => x.id === id) : null;
+    const rec = { id: id || U.uid('nt'), title: title.trim(), text, date: existing ? existing.date : U.todayISO(), createdAt: existing ? existing.createdAt : new Date().toISOString(), updatedAt: new Date().toISOString() };
+    await db.put('notes', rec); await reload(); closeSheet(); render(); toast(t('c.saved'));
+  },
+  noteDelete: async (el) => {
+    if (!confirm(t('c.confirmDelete'))) return;
+    await db.del('notes', el.dataset.id); await reload(); closeSheet(); render();
+  },
+  archAdd: (el) => openSheet(LIFE.archiveAddHTML(el.dataset.month)),
+  archSave: async (el) => {
+    const month = el.dataset.month;
+    const fileInput = document.getElementById('a_file');
+    const title = (document.getElementById('a_title') || {}).value || '';
+    const text = (document.getElementById('a_text') || {}).value || '';
+    const files = fileInput && fileInput.files ? [...fileInput.files] : [];
+    for (const f of files) {
+      const mid = U.uid('md');
+      await db.put('media', { id: mid, blob: f, mime: f.type, name: f.name, size: f.size });
+      await db.put('archive', { id: U.uid('ar'), month, kind: f.type.startsWith('video') ? 'video' : 'photo', mediaId: mid, title, text: '', date: U.todayISO(), createdAt: new Date().toISOString() });
+    }
+    if (text.trim() || (!files.length && title.trim())) {
+      await db.put('archive', { id: U.uid('ar'), month, kind: 'note', title, text, date: U.todayISO(), createdAt: new Date().toISOString() });
+    }
+    await reload(); closeSheet(); render(); toast(t('c.saved'));
+  },
+  archOpen: (el) => {
+    const a = state.archive.find((x) => x.id === el.dataset.id);
+    if (!a) return;
+    const url = state.mediaUrls[a.mediaId] || '';
+    openSheet(`<h2>${U.esc(a.title || 'ذكرى')}</h2>
+      ${a.kind === 'photo' ? `<img src="${url}" style="width:100%;border-radius:16px" alt="">` : `<video src="${url}" controls style="width:100%;border-radius:16px"></video>`}
+      <div class="tiny dim" style="margin-top:8px">${a.date}</div>
+      <div class="btn-row"><button class="btn ghost" data-act="closeSheet">${t('c.close')}</button></div>`);
+  },
+  monthReview: () => openSheet(LIFE.monthReviewFormHTML()),
+  ratePick: (el) => {
+    const grp = el.parentElement;
+    grp.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+    el.classList.add('active');
+  },
+  reviewSave: async (el) => {
+    const ratings = {};
+    document.querySelectorAll('[data-act="ratePick"].active').forEach((c) => { ratings[c.dataset.crit] = Number(c.dataset.val); });
+    const rec = {
+      id: el.dataset.month, month: el.dataset.month, ratings,
+      win: (document.getElementById('rv_win') || {}).value || '',
+      block: (document.getElementById('rv_block') || {}).value || '',
+      next: (document.getElementById('rv_next') || {}).value || '',
+      createdAt: new Date().toISOString(),
+    };
+    await db.put('reviews', rec); await reload(); closeSheet(); render(); toast(t('c.saved'));
+  },
   calView: (el) => { state.calView = el.dataset.view; render(); },
   calStep: (el) => {
     const dir = Number(el.dataset.dir);

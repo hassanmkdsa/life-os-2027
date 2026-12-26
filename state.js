@@ -16,6 +16,13 @@ export const state = {
   habits: [],
   habitLogs: [],
   people: [],
+  notes: [],
+  archive: [],
+  media: [],
+  checkins: [],
+  reviews: [],
+  mediaUrls: {},
+  noteQuery: '',
   notifyOn: false,
   ready: false,
   ui: { render() {}, toast() {}, openSheet() {}, closeSheet() {} },
@@ -69,8 +76,9 @@ export const state = {
 
 export async function reload() {
   await db.openDB();
-  const [events, tasks, goals, habits, habitLogs, people, settings] = await Promise.all([
-    db.all('events'), db.all('tasks'), db.all('goals'), db.all('habits'), db.all('habitLogs'), db.all('people'), db.getSettings(),
+  const [events, tasks, goals, habits, habitLogs, people, notes, archive, media, checkins, reviews, settings] = await Promise.all([
+    db.all('events'), db.all('tasks'), db.all('goals'), db.all('habits'), db.all('habitLogs'), db.all('people'),
+    db.all('notes'), db.all('archive'), db.all('media'), db.all('checkins'), db.all('reviews'), db.getSettings(),
   ]);
   state.events = events;
   state.tasks = tasks;
@@ -78,6 +86,15 @@ export async function reload() {
   state.habits = habits;
   state.habitLogs = habitLogs;
   state.people = people;
+  state.notes = notes;
+  state.archive = archive;
+  state.media = media;
+  state.checkins = checkins;
+  state.reviews = reviews;
+  state.mediaUrls = {};
+  for (const m of media) {
+    try { state.mediaUrls[m.id] = URL.createObjectURL(m.blob); } catch (e) { /* skip */ }
+  }
   if (settings) state.settings = { ...state.settings, ...settings };
   setLang(state.settings.lang || 'ar');
   state.notifyOn = !!state.settings.notifications && typeof Notification !== 'undefined' && Notification.permission === 'granted';

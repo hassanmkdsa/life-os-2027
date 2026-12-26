@@ -1,6 +1,7 @@
 // extra.js — theme, language, notifications, backup, ICS
 import { state, reload, refresh, saveSettings, db, U } from './state.js';
 import { t, getLang } from './i18n.js';
+import { timesFor, PRAYERS } from './pray.js';
 
 export function applyTheme() {
   document.documentElement.dataset.theme = state.settings.theme === 'light' ? 'light' : 'dark';
@@ -113,6 +114,26 @@ export async function checkReminders() {
       const body = days === 0 ? `${t('bdays.today')}: ${p.name}` : `${p.name} · ${t('bdays.in')} ${days} ${t('bdays.days')}`;
       fire(`bd|${p.id}|${nb}|${days}`, t('notify.bday'), body);
     }
+  }
+
+  // prayer times and adhkar
+  const tms = timesFor(now, state.settings.cityId || 'dammam');
+  const toDate = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m); };
+  for (const p of PRAYERS) {
+    const tm = tms[p.id];
+    if (!tm) continue;
+    const at = toDate(tm);
+    if (now >= at && now - at < 6 * 60000) {
+      fire(`pr|${nowISO}|${p.id}`, t('notify.title'), `وقت ${p.ar} · ${U.fmtTime(tm, getLang())}`);
+    }
+  }
+  if (tms.fajr) {
+    const am = new Date(toDate(tms.fajr).getTime() + 45 * 60000);
+    if (now >= am && now - am < 6 * 60000) fire(`adh|${nowISO}|am`, t('notify.title'), 'أذكار الصباح');
+  }
+  if (tms.asr) {
+    const pm = new Date(toDate(tms.asr).getTime() + 45 * 60000);
+    if (now >= pm && now - pm < 6 * 60000) fire(`adh|${nowISO}|pm`, t('notify.title'), 'أذكار المساء');
   }
 
   // tasks due today

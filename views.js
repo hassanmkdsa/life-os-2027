@@ -2,6 +2,7 @@
 import { t, getLang, quoteOfDay } from './i18n.js';
 import * as U from './util.js';
 import { cardHTML as ecoCardHTML } from './eco.js';
+import { prayerStripHTML, checkinHTML, monthReviewPromptHTML, notebookHTML, archiveHTML } from './life.js';
 
 const L = () => getLang();
 const CATS = ['faith', 'work', 'study', 'family', 'health', 'finance', 'social', 'travel'];
@@ -71,6 +72,10 @@ export function viewToday(s) {
     <div class="stat"><b>${due.length + overdue.length}</b><span>${t('home.tasksLeft')}</span></div>
     <div class="stat"><b>${pct}%</b><span>${t('home.habitsDone')}</span></div>
   </div>
+
+  ${prayerStripHTML()}
+  ${monthReviewPromptHTML()}
+  ${checkinHTML()}
 
   <div class="quote">${U.esc(quoteOfDay())}</div>
 
@@ -338,6 +343,14 @@ export function viewMore(s) {
   </div>
 
   <div class="section">
+    <div class="section-head"><span class="section-title">مساحات شخصية</span></div>
+    <div class="card">
+      <button class="btn block" data-act="nav" data-tab="notebook" style="margin-bottom:9px">المفكرة (${s.notes.length})</button>
+      <button class="btn block" data-act="nav" data-tab="archive">الأرشيف الشهري (${s.archive.length})</button>
+    </div>
+  </div>
+
+  <div class="section">
     <div class="section-head"><span class="section-title">${t('more.data')}</span></div>
     <div class="card">
       <button class="btn block" data-act="exportJson" style="margin-bottom:9px">${t('set.exportJson')}</button>
@@ -383,3 +396,14 @@ export function viewMore(s) {
 }
 
 export { CATS, catColor, catName };
+
+export function viewNotebook(s) {
+  return `<div class="row between" style="margin-bottom:8px">
+      <button class="btn sm ghost" data-act="nav" data-tab="more">رجوع</button>
+    </div>` + notebookHTML();
+}
+export function viewArchive(s) {
+  return `<div class="row between" style="margin-bottom:8px">
+      <button class="btn sm ghost" data-act="nav" data-tab="more">رجوع</button>
+    </div>` + archiveHTML();
+}
