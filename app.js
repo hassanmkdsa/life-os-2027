@@ -345,8 +345,21 @@ async function boot() {
     if (!document.hidden) X.checkReminders();
   });
   window.__lifeos = { state, reload, render, checkReminders: X.checkReminders };
+  window.__lifeosVersion = 'v7';
   if ('serviceWorker' in navigator) {
-    try { await navigator.serviceWorker.register('./sw.js', { scope: './' }); } catch (e) { /* offline shell unavailable */ }
+    try {
+      const reg = await navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' });
+      reg.update().catch(() => {});
+      let hadController = !!navigator.serviceWorker.controller;
+      let reloading = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        // first install: the page already has fresh content, no reload needed
+        if (!hadController) { hadController = true; return; }
+        if (reloading) return;   // one reload per page load, cannot loop
+        reloading = true;
+        window.location.reload();
+      });
+    } catch (e) { /* offline shell unavailable */ }
   }
 }
 
