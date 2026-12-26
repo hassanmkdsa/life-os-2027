@@ -3,7 +3,7 @@ import { t, getLang, quoteOfDay } from './i18n.js';
 import * as U from './util.js';
 import { cardHTML as ecoCardHTML } from './eco.js';
 import { prayerStripHTML, checkinHTML, monthReviewPromptHTML, notebookHTML, archiveHTML } from './life.js';
-import { footballHTML } from './foot.js';
+import { footballHTML, homePromptHTML } from './foot.js';
 
 const L = () => getLang();
 const CATS = ['faith', 'work', 'study', 'family', 'health', 'finance', 'social', 'travel'];
@@ -75,6 +75,7 @@ export function viewToday(s) {
   </div>
 
   ${prayerStripHTML()}
+  ${homePromptHTML()}
   ${monthReviewPromptHTML()}
   ${checkinHTML()}
 

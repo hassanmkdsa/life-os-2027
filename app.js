@@ -127,46 +127,29 @@ const ACTIONS = {
       <div class="btn-row"><button class="btn ghost" data-act="closeSheet">${t('c.close')}</button></div>`);
   },
   footAdd: () => openSheet(FOOT.matchFormHTML()),
-  footPick: (el) => { el.classList.toggle('active'); },
   footSave: async () => {
     const val = (id) => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
-    const picked = [...document.querySelectorAll('#m_people .chip.active')].map((c) => c.dataset.name);
-    const extra = val('m_extra').split(/[،,]/).map((x) => x.trim()).filter(Boolean);
-    const names = [...new Set([...picked, ...extra])];
-    const rec = {
-      id: U.uid('mt'), date: val('m_date') || U.todayISO(), time: val('m_time'), pitch: val('m_pitch'),
-      note: val('m_note'), players: names.map((n) => ({ name: n, in: false })), createdAt: new Date().toISOString(),
-    };
+    const rec = { id: U.uid('mt'), date: val('m_date') || U.todayISO(), time: val('m_time'), note: val('m_note'), feedback: '', createdAt: new Date().toISOString() };
     await db.put('matches', rec); await reload(); closeSheet(); render(); toast(t('c.saved'));
   },
   footOpen: (el) => {
     const m = state.matches.find((x) => x.id === el.dataset.id);
     if (m) openSheet(FOOT.matchSheetHTML(m));
   },
-  footToggle: async (el) => {
+  footFeedback: (el) => {
     const m = state.matches.find((x) => x.id === el.dataset.id);
-    if (!m) return;
-    const i = Number(el.dataset.i);
-    if (!m.players[i]) return;
-    m.players[i].in = !m.players[i].in;
-    await db.put('matches', m); await reload(); render();
-    const fresh = state.matches.find((x) => x.id === el.dataset.id);
-    openSheet(FOOT.matchSheetHTML(fresh));
+    if (m) openSheet(FOOT.feedbackFormHTML(m));
   },
-  footInvite: async (el) => {
+  footFeedbackSave: async (el) => {
     const m = state.matches.find((x) => x.id === el.dataset.id);
     if (!m) return;
-    const text = FOOT.inviteText(m);
-    if (navigator.share) {
-      try { await navigator.share({ title: 'ماتش كورة', text }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
-    }
-    try { await navigator.clipboard.writeText(text); toast('اتنسخت الدعوة'); } catch (e) { toast('مش قادر ينسخ'); }
-  },
-  footMap: (el) => {
-    const m = state.matches.find((x) => x.id === el.dataset.id);
-    if (!m) return;
-    const q = encodeURIComponent((m.pitch || '') + ' ' + (state.settings.city || ''));
-    window.open('https://www.google.com/maps/search/?api=1&query=' + q, '_blank', 'noopener');
+    const val = (id) => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
+    const parts = [];
+    if (val('f_played')) parts.push(val('f_played'));
+    if (val('f_goals')) parts.push('جون: ' + val('f_goals'));
+    if (val('f_mates')) parts.push(val('f_mates'));
+    m.feedback = parts.join(' · ');
+    await db.put('matches', m); await reload(); closeSheet(); render(); toast(t('c.saved'));
   },
   footDelete: async (el) => {
     if (!confirm(t('c.confirmDelete'))) return;
