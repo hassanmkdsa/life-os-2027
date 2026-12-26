@@ -5,6 +5,7 @@ import { cardHTML as ecoCardHTML } from './eco.js';
 import { prayerStripHTML, checkinHTML, monthReviewPromptHTML, notebookHTML, archiveHTML } from './life.js';
 import { CITIES } from './pray.js';
 import { footballHTML, homePromptHTML } from './foot.js';
+import { homeMemoriesHTML, memoriesHTML } from './mem.js';
 
 const L = () => getLang();
 const CATS = ['faith', 'work', 'study', 'family', 'health', 'finance', 'social', 'travel'];
@@ -81,6 +82,8 @@ export function viewToday(s) {
   ${checkinHTML()}
 
   <div class="quote">${U.esc(quoteOfDay())}</div>
+
+  ${homeMemoriesHTML()}
 
   <div class="section">
     <div class="section-head"><span class="section-title">${t('home.priorities')}</span></div>
@@ -350,7 +353,8 @@ export function viewMore(s) {
     <div class="card">
       <button class="btn block" data-act="nav" data-tab="notebook" style="margin-bottom:9px">المفكرة (${s.notes.length})</button>
       <button class="btn block" data-act="nav" data-tab="archive" style="margin-bottom:9px">الأرشيف الشهري (${s.archive.length})</button>
-      <button class="btn block" data-act="nav" data-tab="football">الكورة والأصحاب (${s.matches.length})</button>
+      <button class="btn block" data-act="nav" data-tab="football" style="margin-bottom:9px">الكورة والأصحاب (${s.matches.length})</button>
+      <button class="btn block" data-act="nav" data-tab="memories">ذكريات (${s.memories.length})</button>
     </div>
   </div>
 
@@ -390,7 +394,7 @@ export function viewMore(s) {
     <div class="section-head"><span class="section-title">${t('more.about')}</span></div>
     <div class="card">
       <div class="small">${t('about.body')}</div>
-      <div class="tiny dim" style="margin-top:8px">${t('about.version')} 1.9 · ${t('app.tagline')} · ${window.__lifeosVersion || ''}</div>
+      <div class="tiny dim" style="margin-top:8px">${t('about.version')} 1.10 · ${t('app.tagline')} · ${window.__lifeosVersion || ''}</div>
       <div class="btn-row"><button class="btn sm danger" data-act="resetAll">${t('set.reset')}</button></div>
     </div>
   </div>`;
@@ -410,3 +414,5 @@ export function viewArchive(s) {
 }
 
 export function viewFootball(s) { return footballHTML(); }
+
+export function viewMemories(s) { return memoriesHTML(); }

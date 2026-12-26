@@ -22,6 +22,9 @@ export const state = {
   checkins: [],
   reviews: [],
   matches: [],
+  memories: [],
+  memUrls: {},
+  memCat: 'alone',
   mediaUrls: {},
   noteQuery: '',
   notifyOn: false,
@@ -77,9 +80,9 @@ export const state = {
 
 export async function reload() {
   await db.openDB();
-  const [events, tasks, goals, habits, habitLogs, people, notes, archive, media, checkins, reviews, matches, settings] = await Promise.all([
+  const [events, tasks, goals, habits, habitLogs, people, notes, archive, media, checkins, reviews, matches, memories, settings] = await Promise.all([
     db.all('events'), db.all('tasks'), db.all('goals'), db.all('habits'), db.all('habitLogs'), db.all('people'),
-    db.all('notes'), db.all('archive'), db.all('media'), db.all('checkins'), db.all('reviews'), db.all('matches'), db.getSettings(),
+    db.all('notes'), db.all('archive'), db.all('media'), db.all('checkins'), db.all('reviews'), db.all('matches'), db.all('memories'), db.getSettings(),
   ]);
   state.events = events;
   state.tasks = tasks;
@@ -93,9 +96,14 @@ export async function reload() {
   state.checkins = checkins;
   state.reviews = reviews;
   state.matches = matches;
+  state.memories = memories;
   state.mediaUrls = {};
   for (const m of media) {
     try { state.mediaUrls[m.id] = URL.createObjectURL(m.blob); } catch (e) { /* skip */ }
+  }
+  state.memUrls = {};
+  for (const m of memories) {
+    try { state.memUrls[m.id] = URL.createObjectURL(m.blob); } catch (e) { /* skip */ }
   }
   if (settings) state.settings = { ...state.settings, ...settings };
   setLang(state.settings.lang || 'ar');

@@ -8,6 +8,7 @@ import * as ECO from './eco.js';
 import * as LIFE from './life.js';
 import * as FOOT from './foot.js';
 import { CITIES } from './pray.js';
+import * as MEM from './mem.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -40,6 +41,7 @@ function render() {
   else if (state.tab === 'notebook') html = V.viewNotebook(state);
   else if (state.tab === 'archive') html = V.viewArchive(state);
   else if (state.tab === 'football') html = V.viewFootball(state);
+  else if (state.tab === 'memories') html = V.viewMemories(state);
   else html = V.viewMore(state);
   $('#view').innerHTML = html;
 }
@@ -126,6 +128,16 @@ const ACTIONS = {
       ${a.kind === 'photo' ? `<img src="${url}" style="width:100%;border-radius:16px" alt="">` : `<video src="${url}" controls style="width:100%;border-radius:16px"></video>`}
       <div class="tiny dim" style="margin-top:8px">${a.date}</div>
       <div class="btn-row"><button class="btn ghost" data-act="closeSheet">${t('c.close')}</button></div>`);
+  },
+  memCat: (el) => { state.memCat = el.dataset.cat; render(); },
+  memImport: () => MEM.importMemories(),
+  memOpen: (el) => {
+    const m = state.memories.find((x) => x.id === el.dataset.id);
+    if (m) openSheet(MEM.memSheetHTML(m));
+  },
+  memDelete: async (el) => {
+    if (!confirm(t('c.confirmDelete'))) return;
+    await db.del('memories', el.dataset.id); await reload(); closeSheet(); render();
   },
   footAdd: () => openSheet(FOOT.matchFormHTML()),
   footSave: async () => {
@@ -332,7 +344,7 @@ $('#btnTheme').addEventListener('click', () => X.toggleTheme());
 $('#btnLang').addEventListener('click', () => X.toggleLang());
 
 async function boot() {
-  state.ui = { render, toast, openSheet, closeSheet };
+  state.ui = { render, toast, openSheet, closeSheet, reloadMemories: reload };
   await db.openDB();
   await seed();
   await reload();
@@ -345,7 +357,7 @@ async function boot() {
     if (!document.hidden) X.checkReminders();
   });
   window.__lifeos = { state, reload, render, checkReminders: X.checkReminders };
-  window.__lifeosVersion = 'v9';
+  window.__lifeosVersion = 'v10';
   if ('serviceWorker' in navigator) {
     try {
       const reg = await navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' });

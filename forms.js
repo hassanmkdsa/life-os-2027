@@ -2,6 +2,7 @@
 import { t, getLang } from './i18n.js';
 import * as U from './util.js';
 import { CATS, catColor, catName } from './views.js';
+import { personMemories } from './mem.js';
 
 const catChips = (sel) => `<div class="chips" id="f_cat">${CATS.map((c) => `<button type="button" class="chip ${sel === c ? 'active' : ''}" data-act="pickCat" data-val="${c}" style="color:${catColor(c)}">${catName(c)}</button>`).join('')}</div>`;
 
@@ -96,6 +97,8 @@ export function personForm(p) {
     <a class="btn sm" href="https://wa.me/${U.esc(String(p.phone).replace(/[^0-9]/g, ''))}" target="_blank" rel="noopener">WhatsApp</a>
     <button class="btn sm ${p.greetedYear === new Date().getFullYear() ? 'primary' : ''}" data-act="greetPerson" data-id="${p.id}">${t('bdays.markGreeted')}</button>
   </div>` : p ? `<div class="btn-row" style="margin-top:9px"><button class="btn sm" data-act="greetPerson" data-id="${p.id}">${t('bdays.markGreeted')}</button></div>` : ''}
+  ${(() => { const mm = p ? personMemories(p.name) : []; return mm.length ? `<div class="field"><label>ذكريات</label>
+      <div class="mem-strip">${mm.slice(0, 6).map((m) => `<button type="button" class="mem-thumb" data-act="memOpen" data-id="${m.id}"><img src="${(window.__lifeos && window.__lifeos.state.memUrls[m.id]) || ''}" alt=""></button>`).join('')}</div></div>` : ''; })()}
   <div class="btn-row" style="margin-top:9px"><button class="btn ghost" data-act="closeSheet">${t('c.cancel')}</button></div>`;
 }
 

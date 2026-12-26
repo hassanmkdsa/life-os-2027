@@ -1,8 +1,8 @@
 // db.js — IndexedDB storage layer (offline first)
 const DB_NAME = 'lifeos2027';
-const DB_VERSION = 4;
-export const STORES = ['events', 'tasks', 'goals', 'habits', 'habitLogs', 'people', 'briefs', 'notes', 'archive', 'media', 'checkins', 'reviews', 'matches', 'settings', 'meta'];
-const KEYPATH = { events: 'id', tasks: 'id', goals: 'id', habits: 'id', habitLogs: 'id', people: 'id', briefs: 'id', notes: 'id', archive: 'id', media: 'id', checkins: 'id', reviews: 'id', matches: 'id', settings: 'key', meta: 'key' };
+const DB_VERSION = 5;
+export const STORES = ['events', 'tasks', 'goals', 'habits', 'habitLogs', 'people', 'briefs', 'notes', 'archive', 'media', 'checkins', 'reviews', 'matches', 'memories', 'settings', 'meta'];
+const KEYPATH = { events: 'id', tasks: 'id', goals: 'id', habits: 'id', habitLogs: 'id', people: 'id', briefs: 'id', notes: 'id', archive: 'id', media: 'id', checkins: 'id', reviews: 'id', matches: 'id', memories: 'id', settings: 'key', meta: 'key' };
 
 let _db = null;
 
