@@ -26,6 +26,12 @@ export const state = {
   money: [],
   arrivals: [],
   worklog: [],
+  masters: [],
+  engDays: [],
+  words: [],
+  writings: [],
+  revisions: [],
+  masterId: null,
   memUrls: {},
   memCat: 'alone',
   mediaUrls: {},
@@ -83,9 +89,9 @@ export const state = {
 
 export async function reload() {
   await db.openDB();
-  const [events, tasks, goals, habits, habitLogs, people, notes, archive, media, checkins, reviews, matches, memories, money, arrivals, worklog, settings] = await Promise.all([
+  const [events, tasks, goals, habits, habitLogs, people, notes, archive, media, checkins, reviews, matches, memories, money, arrivals, worklog, masters, engDays, words, writings, revisions, settings] = await Promise.all([
     db.all('events'), db.all('tasks'), db.all('goals'), db.all('habits'), db.all('habitLogs'), db.all('people'),
-    db.all('notes'), db.all('archive'), db.all('media'), db.all('checkins'), db.all('reviews'), db.all('matches'), db.all('memories'), db.all('money'), db.all('arrivals'), db.all('worklog'), db.getSettings(),
+    db.all('notes'), db.all('archive'), db.all('media'), db.all('checkins'), db.all('reviews'), db.all('matches'), db.all('memories'), db.all('money'), db.all('arrivals'), db.all('worklog'), db.all('masters'), db.all('engDays'), db.all('words'), db.all('writings'), db.all('revisions'), db.getSettings(),
   ]);
   state.events = events;
   state.tasks = tasks;
@@ -103,6 +109,11 @@ export async function reload() {
   state.money = money;
   state.arrivals = arrivals;
   state.worklog = worklog;
+  state.masters = masters.sort((a, b) => (a.order || 0) - (b.order || 0));
+  state.engDays = engDays;
+  state.words = words;
+  state.writings = writings;
+  state.revisions = revisions;
   state.mediaUrls = {};
   for (const m of media) {
     try { state.mediaUrls[m.id] = URL.createObjectURL(m.blob); } catch (e) { /* skip */ }

@@ -10,6 +10,8 @@ import * as FOOT from './foot.js';
 import { CITIES } from './pray.js';
 import * as MEM from './mem.js';
 import * as WORK from './work.js';
+import * as MST from './masters.js';
+import * as ENG from './english.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -46,6 +48,12 @@ function render() {
   else if (state.tab === 'money') html = V.viewMoney(state);
   else if (state.tab === 'arrivals') html = V.viewArrivals(state);
   else if (state.tab === 'worklog') html = V.viewWorklog(state);
+  else if (state.tab === 'masters') html = V.viewMasters(state);
+  else if (state.tab === 'master') html = V.viewSubject(state);
+  else if (state.tab === 'english') html = V.viewEnglish(state);
+  else if (state.tab === 'words') html = V.viewWords(state);
+  else if (state.tab === 'writings') html = V.viewWritings(state);
+  else if (state.tab === 'revision') html = V.viewRevision(state);
   else html = V.viewMore(state);
   $('#view').innerHTML = html;
 }
@@ -132,6 +140,152 @@ const ACTIONS = {
       ${a.kind === 'photo' ? `<img src="${url}" style="width:100%;border-radius:16px" alt="">` : `<video src="${url}" controls style="width:100%;border-radius:16px"></video>`}
       <div class="tiny dim" style="margin-top:8px">${a.date}</div>
       <div class="btn-row"><button class="btn ghost" data-act="closeSheet">${t('c.close')}</button></div>`);
+  },
+  engToggle: async (el) => {
+    const iso = U.todayISO();
+    const rec = state.engDays.find((d) => d.id === iso) || { id: iso, done: {} };
+    rec.done = rec.done || {};
+    rec.done[el.dataset.block] = !rec.done[el.dataset.block];
+    await db.put('engDays', rec); await reload(); render();
+  },
+  wordAdd: () => openSheet(ENG.wordFormHTML(null)),
+  wordOpen: (el) => {
+    const w = state.words.find((x) => x.id === el.dataset.id);
+    if (w) openSheet(ENG.wordFormHTML(w));
+  },
+  wordSave: async (el) => {
+    const id = el.dataset.id;
+    const val = (k) => ((document.getElementById(k) || {}).value || '').trim();
+    const word = val('w_word');
+    if (!word) { toast('اكتب الكلمة'); return; }
+    const cur = id ? state.words.find((x) => x.id === id) : null;
+    const rec = {
+      id: id || U.uid('wrd'), word,
+      meaning: val('w_meaning'), ipa: val('w_ipa'), colloc: val('w_colloc'), sentence: val('w_sentence'),
+      date: cur ? cur.date : U.todayISO(), createdAt: cur ? cur.createdAt : new Date().toISOString(),
+    };
+    await db.put('words', rec); await reload(); closeSheet(); render(); toast(t('c.saved'));
+  },
+  wordDelete: async (el) => {
+    if (!confirm(t('c.confirmDelete'))) return;
+    await db.del('words', el.dataset.id); await reload(); closeSheet(); render();
+  },
+  writingAdd: () => openSheet(ENG.writingFormHTML(null)),
+  writingOpen: (el) => {
+    const w = state.writings.find((x) => x.id === el.dataset.id);
+    if (w) openSheet(ENG.writingFormHTML(w));
+  },
+  writingSave: async (el) => {
+    const id = el.dataset.id;
+    const text = ((document.getElementById('wr_text') || {}).value || '').trim();
+    if (!text) { toast('اكتب النص'); return; }
+    const rec = {
+      id: id || U.uid('wrt'), text,
+      corrected: ((document.getElementById('wr_fixed') || {}).value || '').trim(),
+      date: (document.getElementById('wr_date') || {}).value || U.todayISO(),
+      createdAt: id ? undefined : new Date().toISOString(),
+    };
+    await db.put('writings', rec); await reload(); closeSheet(); render(); toast(t('c.saved'));
+  },
+  writingDelete: async (el) => {
+    if (!confirm(t('c.confirmDelete'))) return;
+    await db.del('writings', el.dataset.id); await reload(); closeSheet(); render();
+  },
+  revEdit: () => openSheet(ENG.revFormHTML()),
+  revSave: async () => {
+    const mistakes = ((document.getElementById('rv_mistakes') || {}).value || '').trim();
+    await db.put('revisions', { id: ENG.weekId(), mistakes, at: new Date().toISOString() });
+    await reload(); closeSheet(); render(); toast(t('c.saved'));
+  },
+  masterAdd: () => openSheet(MST.masterFormHTML(null)),
+  masterOpen: (el) => { state.masterId = el.dataset.id; state.tab = 'master'; render(); window.scrollTo({ top: 0 }); },
+  masterBack: () => { state.tab = 'masters'; render(); },
+  masterEdit: (el) => openSheet(MST.masterFormHTML(MST.getSubject(el.dataset.id))),
+  masterSave: async (el) => {
+    const id = el.dataset.id;
+    const title = ((document.getElementById('ms_title') || {}).value || '').trim();
+    if (!title) { toast('اكتب اسم المادة'); return; }
+    const kind = (document.querySelector('[data-act="msKind"].active') || {}).dataset;
+    const cur = id ? MST.getSubject(id) : null;
+    const rec = cur ? Object.assign({}, cur, { title, kind: (kind && kind.val) || null })
+      : { id: U.uid('msub'), title, kind: (kind && kind.val) || null, note: '', order: state.masters.length, doctors: [] };
+    await db.put('masters', rec);
+    if (!id) state.masterId = rec.id;
+    await reload(); closeSheet();
+    if (id) { state.tab = 'master'; state.masterId = id; }
+    render(); toast(t('c.saved'));
+  },
+  masterDelete: async (el) => {
+    if (!confirm(t('c.confirmDelete'))) return;
+    await db.del('masters', el.dataset.id);
+    state.masterId = null; state.tab = 'masters';
+    await reload(); closeSheet(); render();
+  },
+  msKind: (el) => {
+    const box = el.parentElement;
+    box.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+    el.classList.add('active');
+  },
+  masterDocAdd: (el) => openSheet(MST.docFormHTML(el.dataset.id, null)),
+  masterDocOpen: (el) => {
+    const s = MST.getSubject(el.dataset.sid);
+    const d = s && (s.doctors || []).find((x) => x.id === el.dataset.did);
+    if (d) openSheet(MST.docFormHTML(el.dataset.sid, d));
+  },
+  masterDocSave: async (el) => {
+    const sid = el.dataset.sid, did = el.dataset.did;
+    const name = ((document.getElementById('md_name') || {}).value || '').trim();
+    if (!name) { toast('اكتب اسم الدكتور'); return; }
+    const s = MST.getSubject(sid);
+    if (!s) return;
+    s.doctors = s.doctors || [];
+    if (did) {
+      const d = s.doctors.find((x) => x.id === did);
+      if (d) d.name = name;
+    } else {
+      s.doctors.push({ id: U.uid('mdoc'), name, note: '', noteAt: '', files: [] });
+    }
+    await db.put('masters', s); await reload(); closeSheet(); render(); toast(t('c.saved'));
+  },
+  masterDocDelete: async (el) => {
+    if (!confirm(t('c.confirmDelete'))) return;
+    const s = MST.getSubject(el.dataset.sid);
+    if (!s) return;
+    const d = (s.doctors || []).find((x) => x.id === el.dataset.did);
+    if (d) for (const f of d.files || []) await db.del('media', f.mediaId);
+    s.doctors = (s.doctors || []).filter((x) => x.id !== el.dataset.did);
+    await db.put('masters', s); await reload(); closeSheet(); render();
+  },
+  masterDocNote: (el) => {
+    const s = MST.getSubject(el.dataset.sid);
+    const d = s && (s.doctors || []).find((x) => x.id === el.dataset.did);
+    if (d) openSheet(MST.noteFormHTML('ملاحظة ' + d.name, d.note, 'masterDocNoteSave', { sid: el.dataset.sid, did: el.dataset.did }));
+  },
+  masterDocNoteSave: async (el) => {
+    const s = MST.getSubject(el.dataset.sid);
+    const d = s && (s.doctors || []).find((x) => x.id === el.dataset.did);
+    if (!d) return;
+    d.note = ((document.getElementById('nt_val') || {}).value || '').trim();
+    d.noteAt = new Date().toISOString();
+    await db.put('masters', s); await reload(); closeSheet(); render(); toast(t('c.saved'));
+  },
+  masterNote: (el) => {
+    const s = MST.getSubject(el.dataset.id);
+    if (s) openSheet(MST.noteFormHTML('ملاحظة المادة', s.note, 'masterNoteSave', { id: s.id }));
+  },
+  masterNoteSave: async (el) => {
+    const s = MST.getSubject(el.dataset.id);
+    if (!s) return;
+    s.note = ((document.getElementById('nt_val') || {}).value || '').trim();
+    s.noteAt = new Date().toISOString();
+    await db.put('masters', s); await reload(); closeSheet(); render(); toast(t('c.saved'));
+  },
+  masterFileAdd: (el) => MST.pickFiles(el.dataset.sid, el.dataset.did),
+  masterFileOpen: (el) => {
+    const s = MST.getSubject(el.dataset.sid);
+    const d = s && (s.doctors || []).find((x) => x.id === el.dataset.did);
+    const f = d && (d.files || []).find((x) => x.id === el.dataset.fid);
+    if (f) MST.openFile(f.mediaId, f.name);
   },
   moneyEdit: () => openSheet(WORK.moneyFormHTML()),
   moneySave: async () => {
@@ -420,10 +574,21 @@ $('#btnTheme').addEventListener('click', () => X.toggleTheme());
 $('#btnLang').addEventListener('click', () => X.toggleLang());
 
 async function boot() {
-  state.ui = { render, toast, openSheet, closeSheet, reloadMemories: reload };
+  state.ui = { render, toast, openSheet, closeSheet, reload, reloadMemories: reload };
   await db.openDB();
   await seed();
   await reload();
+  if (!state.masters.length && !(await db.metaGet('masters_seeded'))) {
+    let i = 0;
+    for (const m of MST.MASTERS_SEED) {
+      await db.put('masters', {
+        id: U.uid('msub'), title: m.title, kind: m.kind, note: '', order: i++,
+        doctors: m.doctors.map((n) => ({ id: U.uid('mdoc'), name: n, note: '', noteAt: '', files: [] })),
+      });
+    }
+    await db.metaSet('masters_seeded', new Date().toISOString());
+    await reload();
+  }
   if (!state.arrivals.length && !(await db.metaGet('arrivals_seeded'))) {
     for (const it of WORK.ARRIVAL_DEFAULT) await db.put('arrivals', { id: it.id, title: it.title, status: 'todo', date: '', note: '' });
     await db.metaSet('arrivals_seeded', new Date().toISOString());
@@ -438,7 +603,7 @@ async function boot() {
     if (!document.hidden) X.checkReminders();
   });
   window.__lifeos = { state, reload, render, checkReminders: X.checkReminders };
-  window.__lifeosVersion = 'v12';
+  window.__lifeosVersion = 'v14';
   if ('serviceWorker' in navigator) {
     try {
       const reg = await navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' });

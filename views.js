@@ -7,6 +7,8 @@ import { CITIES } from './pray.js';
 import { footballHTML, homePromptHTML } from './foot.js';
 import { homeMemoriesHTML, memoriesHTML } from './mem.js';
 import { moneyHTML, arrivalsHTML, worklogHTML } from './work.js';
+import { mastersHTML, subjectHTML } from './masters.js';
+import { englishHTML, wordsHTML, writingsHTML, revisionHTML } from './english.js';
 
 const L = () => getLang();
 const CATS = ['faith', 'work', 'study', 'family', 'health', 'finance', 'social', 'travel'];
@@ -358,7 +360,9 @@ export function viewMore(s) {
       <button class="btn block" data-act="nav" data-tab="memories" style="margin-bottom:9px">ذكريات (${s.memories.length})</button>
       <button class="btn block" data-act="nav" data-tab="money" style="margin-bottom:9px">عدّاد الفلوس</button>
       <button class="btn block" data-act="nav" data-tab="arrivals" style="margin-bottom:9px">تشك ليست الوصول</button>
-      <button class="btn block" data-act="nav" data-tab="worklog">أول ٩٠ يوم في الشغل</button>
+      <button class="btn block" data-act="nav" data-tab="worklog" style="margin-bottom:9px">أول ٩٠ يوم في الشغل</button>
+      <button class="btn block" data-act="nav" data-tab="masters" style="margin-bottom:9px">الماجستير (${s.masters.length})</button>
+      <button class="btn block" data-act="nav" data-tab="english">تعلم الإنجليزي</button>
     </div>
   </div>
 
@@ -411,7 +415,7 @@ export function viewMore(s) {
     <div class="section-head"><span class="section-title">${t('more.about')}</span></div>
     <div class="card">
       <div class="small">${t('about.body')}</div>
-      <div class="tiny dim" style="margin-top:8px">${t('about.version')} 1.12 · ${t('app.tagline')} · ${window.__lifeosVersion || ''}</div>
+      <div class="tiny dim" style="margin-top:8px">${t('about.version')} 1.14 · ${t('app.tagline')} · ${window.__lifeosVersion || ''}</div>
       <div class="btn-row"><button class="btn sm danger" data-act="resetAll">${t('set.reset')}</button></div>
     </div>
   </div>`;
@@ -437,3 +441,11 @@ export function viewMemories(s) { return memoriesHTML(); }
 export function viewMoney(s) { return moneyHTML(); }
 export function viewArrivals(s) { return arrivalsHTML(); }
 export function viewWorklog(s) { return worklogHTML(); }
+
+export function viewMasters(s) { return mastersHTML(); }
+export function viewSubject(s) { return subjectHTML(s.masterId); }
+
+export function viewEnglish(s) { return englishHTML(); }
+export function viewWords(s) { return wordsHTML(); }
+export function viewWritings(s) { return writingsHTML(); }
+export function viewRevision(s) { return revisionHTML(); }
