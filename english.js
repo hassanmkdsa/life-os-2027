@@ -11,6 +11,21 @@ export const BLOCKS = [
   { id: 'write', ar: 'Writing', hint: '١٠٠–١٥٠ كلمة' },
 ];
 
+export const SOURCES = [
+  { block: 'Listening', items: [
+    ['English Shadowing Practice', 'https://www.youtube.com/@English-Shadowing-Practice'],
+    ['Listening Time', 'https://www.youtube.com/@listeningtimepodcast'],
+    ['All Ears English Podcast', 'https://www.allearsenglish.com/'],
+  ] },
+  { block: 'Vocabulary', items: [
+    ['YouGlish — النطق', 'https://youglish.com/'],
+    ['Anki — مراجعة ١٠ دقايق', 'https://apps.ankiweb.net/'],
+  ] },
+  { block: 'Grammar', items: [
+    ['ELLLO Grammar Book', 'https://elllo.org/book/'],
+  ] },
+];
+
 export const todayWords = () => state.words.filter((w) => w.date === U.todayISO());
 export const dayRec = (date) => state.engDays.find((d) => d.id === date) || { id: date, done: {} };
 
@@ -38,6 +53,14 @@ const weekStartISO = () => {
 export const weekId = () => 'w' + weekStartISO();
 
 // ---------- home ----------
+export function prompts() {
+  const ws = todayWords().slice(0, 3).map((w) => w.word);
+  if (!ws.length) return [];
+  const out = ws.map((w) => `استخدم "${w}" في سؤال تسأله لحد عن يومه.`);
+  out.push('اتكلم دقيقة كاملة عن يومك واستخدم الكلمات دي كلها.');
+  return out;
+}
+
 export function englishHTML() {
   const iso = U.todayISO();
   const rec = dayRec(iso);
@@ -59,6 +82,7 @@ export function englishHTML() {
           <span class="grow"><span class="eng-b-name">${b.ar}</span><span class="eng-b-hint">${b.hint}</span></span>
         </button>`).join('')}
       </div>
+      <div class="tiny dim" style="margin-top:10px">٣٠ دقيقة listening · ٥ كلمات · ١٠ دقايق Anki · ١٠٠–١٥٠ كلمة كتابة · ٣٠–٦٠ دقيقة في اليوم</div>
     </div>
 
     <div class="section">
@@ -68,6 +92,28 @@ export function englishHTML() {
         <div class="row between"><div class="small">${words} من ٥</div>
           ${words >= 5 ? `<span class="pill gold tiny">وصلت ٥ — وقّف</span>` : `<button class="btn sm" data-act="wordAdd">+ كلمة</button>`}</div>
         ${words >= 5 ? `<div class="tiny dim" style="margin-top:6px">كفاية كده النهاردة. راجعهم بدل ما تزيد.</div>` : ''}
+        <button class="eng-block ${rec.done && rec.done.anki ? 'on' : ''}" data-act="engToggle" data-block="anki" style="margin-top:9px">
+          <span class="eng-check">${rec.done && rec.done.anki ? '✓' : ''}</span>
+          <span class="grow"><span class="eng-b-name">Anki</span><span class="eng-b-hint">١٠ دقايق مراجعة للكلمات القديمة</span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><span class="section-title">أسئلة بكلمات اليوم</span></div>
+      <div class="card tight">
+        ${words ? `<div class="small" style="line-height:1.9">${prompts().map((p) => `• ${U.esc(p)}`).join('<br>')}</div>`
+        : `<div class="small dim">سجّل كلمة أو اتنين وأنا أجهزلك أسئلة تتكلم بيها.</div>`}
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><span class="section-title">المصادر</span></div>
+      <div class="card tight">
+        ${SOURCES.map((g) => `<div class="src-group"><div class="src-block">${g.block}</div>
+          ${g.items.map(([n, u]) => `<a class="src-link" href="${u}" target="_blank" rel="noopener">${U.esc(n)}</a>`).join('')}
+        </div>`).join('')}
+        <div class="tiny dim" style="margin-top:8px">كلها مجانية. مفيش اشتراك مدفوع ولا API.</div>
       </div>
     </div>
 
@@ -133,6 +179,7 @@ export function writingFormHTML(w) {
   const x = w || { text: '', corrected: '', date: U.todayISO() };
   return `<h2>${w ? 'الكتابة' : 'كتابة جديدة'}</h2>
     <div class="field"><label>التاريخ</label><input class="input" type="date" id="wr_date" value="${x.date}"></div>
+    <div class="notice" style="margin-bottom:9px">اكتب عن يومك، أو لخّص بودكاست سمعته، أو اوصف صورة، أو قول رأيك في حاجة.</div>
     <div class="field"><label>النص</label><textarea class="textarea" id="wr_text" style="min-height:150px">${U.esc(x.text)}</textarea></div>
     <div class="field"><label>النسخة المصححة</label><textarea class="textarea" id="wr_fixed" style="min-height:150px">${U.esc(x.corrected || '')}</textarea></div>
     <div class="btn-row"><button class="btn primary" data-act="writingSave" data-id="${w ? w.id : ''}">${t('c.save')}</button>

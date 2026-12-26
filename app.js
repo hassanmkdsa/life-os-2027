@@ -603,7 +603,7 @@ async function boot() {
     if (!document.hidden) X.checkReminders();
   });
   window.__lifeos = { state, reload, render, checkReminders: X.checkReminders };
-  window.__lifeosVersion = 'v14';
+  window.__lifeosVersion = 'v15';
   if ('serviceWorker' in navigator) {
     try {
       const reg = await navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' });

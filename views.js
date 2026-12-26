@@ -415,7 +415,7 @@ export function viewMore(s) {
     <div class="section-head"><span class="section-title">${t('more.about')}</span></div>
     <div class="card">
       <div class="small">${t('about.body')}</div>
-      <div class="tiny dim" style="margin-top:8px">${t('about.version')} 1.14 · ${t('app.tagline')} · ${window.__lifeosVersion || ''}</div>
+      <div class="tiny dim" style="margin-top:8px">${t('about.version')} 1.15 · ${t('app.tagline')} · ${window.__lifeosVersion || ''}</div>
       <div class="btn-row"><button class="btn sm danger" data-act="resetAll">${t('set.reset')}</button></div>
     </div>
   </div>`;

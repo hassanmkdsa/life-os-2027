@@ -543,3 +543,8 @@ body[data-tab="english"]::before,body[data-tab="words"]::before,body[data-tab="w
 .eng-colloc{margin-top:6px;font-size:11.5px;color:var(--accent-soft);font-family:var(--font-en)}
 .eng-sent{margin-top:5px;font-size:11.5px;color:var(--muted);font-family:var(--font-en);font-style:italic}
 .eng-fixed{font-size:10.5px;padding:2px 7px;border-radius:99px;border:1px solid var(--accent);color:var(--accent-soft)}
+
+.src-group{margin-bottom:10px}
+.src-block{font-family:var(--font-en);font-size:11px;color:var(--accent-soft);margin-bottom:4px}
+.src-link{display:block;font-size:12.5px;color:var(--text);text-decoration:none;padding:6px 0;border-bottom:1px solid var(--line)}
+.src-link:last-child{border-bottom:none}
