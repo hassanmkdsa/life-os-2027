@@ -31,6 +31,9 @@ export const state = {
   words: [],
   writings: [],
   revisions: [],
+  jar: [],
+  gratitude: [],
+  doseLang: 'ar',
   masterId: null,
   memUrls: {},
   memCat: 'alone',
@@ -89,9 +92,9 @@ export const state = {
 
 export async function reload() {
   await db.openDB();
-  const [events, tasks, goals, habits, habitLogs, people, notes, archive, media, checkins, reviews, matches, memories, money, arrivals, worklog, masters, engDays, words, writings, revisions, settings] = await Promise.all([
+  const [events, tasks, goals, habits, habitLogs, people, notes, archive, media, checkins, reviews, matches, memories, money, arrivals, worklog, masters, engDays, words, writings, revisions, jar, gratitude, settings] = await Promise.all([
     db.all('events'), db.all('tasks'), db.all('goals'), db.all('habits'), db.all('habitLogs'), db.all('people'),
-    db.all('notes'), db.all('archive'), db.all('media'), db.all('checkins'), db.all('reviews'), db.all('matches'), db.all('memories'), db.all('money'), db.all('arrivals'), db.all('worklog'), db.all('masters'), db.all('engDays'), db.all('words'), db.all('writings'), db.all('revisions'), db.getSettings(),
+    db.all('notes'), db.all('archive'), db.all('media'), db.all('checkins'), db.all('reviews'), db.all('matches'), db.all('memories'), db.all('money'), db.all('arrivals'), db.all('worklog'), db.all('masters'), db.all('engDays'), db.all('words'), db.all('writings'), db.all('revisions'), db.all('jar'), db.all('gratitude'), db.getSettings(),
   ]);
   state.events = events;
   state.tasks = tasks;
@@ -114,6 +117,9 @@ export async function reload() {
   state.words = words;
   state.writings = writings;
   state.revisions = revisions;
+  state.jar = jar;
+  state.gratitude = gratitude;
+  state.doseLang = (settings && settings.doseLang) || 'ar';
   state.mediaUrls = {};
   for (const m of media) {
     try { state.mediaUrls[m.id] = URL.createObjectURL(m.blob); } catch (e) { /* skip */ }

@@ -12,6 +12,7 @@ import * as MEM from './mem.js';
 import * as WORK from './work.js';
 import * as MST from './masters.js';
 import * as ENG from './english.js';
+import * as HAP from './happy.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -54,6 +55,7 @@ function render() {
   else if (state.tab === 'words') html = V.viewWords(state);
   else if (state.tab === 'writings') html = V.viewWritings(state);
   else if (state.tab === 'revision') html = V.viewRevision(state);
+  else if (state.tab === 'jar') html = V.viewJar(state);
   else html = V.viewMore(state);
   $('#view').innerHTML = html;
 }
@@ -140,6 +142,43 @@ const ACTIONS = {
       ${a.kind === 'photo' ? `<img src="${url}" style="width:100%;border-radius:16px" alt="">` : `<video src="${url}" controls style="width:100%;border-radius:16px"></video>`}
       <div class="tiny dim" style="margin-top:8px">${a.date}</div>
       <div class="btn-row"><button class="btn ghost" data-act="closeSheet">${t('c.close')}</button></div>`);
+  },
+  doseLang: async () => {
+    const next = state.doseLang === 'en' ? 'ar' : 'en';
+    await saveSettings({ doseLang: next });
+    state.doseLang = next;
+    render();
+  },
+  doseFav: async (el) => {
+    const d = HAP.doseOfDay(el.dataset.slot);
+    const cur = state.jar.find((j) => j.text === d.text);
+    if (cur) await db.del('jar', cur.id);
+    else await db.put('jar', { id: U.uid('jar'), text: d.text, by: d.by || '', lang: state.doseLang, slot: el.dataset.slot, at: new Date().toISOString() });
+    await reload(); render();
+    toast(cur ? 'شيلتها من البرطمان' : 'دخلت البرطمان');
+  },
+  doseShare: async (el) => {
+    const d = HAP.doseOfDay(el.dataset.slot);
+    const text = d.by ? `${d.text}\n— ${d.by}` : d.text;
+    if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(text); toast('اتنسخت'); } catch (e) { toast('مش قادر ينسخ'); }
+  },
+  jarShare: async (el) => {
+    const j = state.jar.find((x) => x.id === el.dataset.id);
+    if (!j) return;
+    const text = j.by ? `${j.text}\n— ${j.by}` : j.text;
+    if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(text); toast('اتنسخت'); } catch (e) { toast('مش قادر ينسخ'); }
+  },
+  jarRemove: async (el) => {
+    await db.del('jar', el.dataset.id); await reload(); render();
+  },
+  gratSave: async () => {
+    const el = document.getElementById('gratInput');
+    const text = ((el && el.value) || '').trim();
+    if (!text) { toast('اكتب سطر صغير'); return; }
+    await db.put('gratitude', { id: U.todayISO(), text, at: new Date().toISOString() });
+    await reload(); render(); toast('اتحفظ');
   },
   engToggle: async (el) => {
     const iso = U.todayISO();
@@ -603,7 +642,7 @@ async function boot() {
     if (!document.hidden) X.checkReminders();
   });
   window.__lifeos = { state, reload, render, checkReminders: X.checkReminders };
-  window.__lifeosVersion = 'v15';
+  window.__lifeosVersion = 'v16';
   if ('serviceWorker' in navigator) {
     try {
       const reg = await navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' });

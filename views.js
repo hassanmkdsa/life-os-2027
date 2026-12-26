@@ -9,6 +9,7 @@ import { homeMemoriesHTML, memoriesHTML } from './mem.js';
 import { moneyHTML, arrivalsHTML, worklogHTML } from './work.js';
 import { mastersHTML, subjectHTML } from './masters.js';
 import { englishHTML, wordsHTML, writingsHTML, revisionHTML } from './english.js';
+import { doseHTML, jarHTML } from './happy.js';
 
 const L = () => getLang();
 const CATS = ['faith', 'work', 'study', 'family', 'health', 'finance', 'social', 'travel'];
@@ -84,7 +85,7 @@ export function viewToday(s) {
   ${monthReviewPromptHTML()}
   ${checkinHTML()}
 
-  <div class="quote">${U.esc(quoteOfDay())}</div>
+  ${doseHTML()}
 
   ${homeMemoriesHTML()}
 
@@ -415,7 +416,7 @@ export function viewMore(s) {
     <div class="section-head"><span class="section-title">${t('more.about')}</span></div>
     <div class="card">
       <div class="small">${t('about.body')}</div>
-      <div class="tiny dim" style="margin-top:8px">${t('about.version')} 1.15 · ${t('app.tagline')} · ${window.__lifeosVersion || ''}</div>
+      <div class="tiny dim" style="margin-top:8px">${t('about.version')} 1.16 · ${t('app.tagline')} · ${window.__lifeosVersion || ''}</div>
       <div class="btn-row"><button class="btn sm danger" data-act="resetAll">${t('set.reset')}</button></div>
     </div>
   </div>`;
@@ -449,3 +450,5 @@ export function viewEnglish(s) { return englishHTML(); }
 export function viewWords(s) { return wordsHTML(); }
 export function viewWritings(s) { return writingsHTML(); }
 export function viewRevision(s) { return revisionHTML(); }
+
+export function viewJar(s) { return jarHTML(); }
